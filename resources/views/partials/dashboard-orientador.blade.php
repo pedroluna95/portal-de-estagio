@@ -6,7 +6,7 @@
                 <span class="material-symbols-outlined text-[28px]">person_pin</span>
             </div>
             <div>
-                <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Painel do Orientador</span>
+                <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Dashboard do orientador</span>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
                     Prof. {{ session('user_name', 'Orientador') }}
                 </h1>

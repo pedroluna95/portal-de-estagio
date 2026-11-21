@@ -269,17 +269,23 @@ class FichaFrequenciaService
         if ($presencasDoDia && $presencasDoDia->isNotEmpty()) {
             $oficial = $presencasDoDia->firstWhere('modo', Presenca::MODO_OFICIAL) ?? $presencasDoDia->first();
 
-            if ($oficial->status === Presenca::STATUS_RECUSADA) {
-                return 'F';
+            // SE E SOMENTE SE o aluno bater o ponto e o ponto for aprovado -> Presente ('C')
+            if ($oficial->status === Presenca::STATUS_APROVADA) {
+                return 'C';
             }
 
-            // Presença aprovada ou pendente de validação
-            return 'C';
+            // Ponto batido mas recusado ou pendente não conta como presença aprovada -> Falta ('F')
+            return 'F';
         }
 
-        // Se não houver registro pontual no banco, mas for um dia útil previsto na vigência:
-        // Por padrão no preenchimento de frequência de estágio, comparecimento previsto
-        return 'C';
+        // Dias futuros ou hoje que ainda não foram concluídos/registrados:
+        // Nos dias que ainda faltam na vigência (hoje ou no futuro), deixar em branco (null)
+        if ($data->greaterThanOrEqualTo(today())) {
+            return null;
+        }
+
+        // Dias anteriores à data atual que não tiveram ponto registrado -> Falta ('F')
+        return 'F';
     }
 
     /**

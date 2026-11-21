@@ -70,6 +70,12 @@ class Presenca extends Model
         return round($this->minutos / 60, 2);
     }
 
+    public function getHorasFormatadasAttribute(): string
+    {
+        $minutos = $this->minutos;
+        return intdiv($minutos, 60) . 'h' . (($minutos % 60) > 0 ? sprintf('%02d', $minutos % 60) : '');
+    }
+
     /**
      * Retorna a cor de texto para o status/modo da presença.
      */

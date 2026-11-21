@@ -17,6 +17,10 @@ return new class extends Migration
             $table->date('data_inicio');
             $table->date('data_fim');
             $table->string('status', 20)->default('ativo');
+            $table->string('ficha_assinada_path', 255)->nullable();
+            $table->timestamp('ficha_assinada_em')->nullable();
+            $table->string('relatorio_estagio_path', 255)->nullable();
+            $table->timestamp('relatorio_estagio_em')->nullable();
             $table->timestamps();
 
             $table->foreign('aluno_id')

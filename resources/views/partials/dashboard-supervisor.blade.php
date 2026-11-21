@@ -5,7 +5,7 @@
             <span class="material-symbols-outlined text-[28px]">verified_user</span>
         </div>
         <div>
-            <span class="text-xs font-semibold text-purple-600 dark:text-purple-400 uppercase tracking-wider">Painel da Empresa / Supervisor</span>
+            <span class="text-xs font-semibold text-purple-600 dark:text-purple-400 uppercase tracking-wider">Painel do supervisor</span>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
                 Supervisor {{ session('user_name', 'Supervisor') }}
             </h1>

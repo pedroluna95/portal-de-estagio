@@ -18,7 +18,7 @@
             <div class="flex flex-col sm:flex-row gap-3.5">
                 <a href="/cadastro" class="inline-flex justify-center items-center gap-2 px-7 py-3.5 rounded-2xl bg-white text-blue-700 font-bold text-sm shadow-xl shadow-blue-900/20 hover:bg-blue-50 transition-all hover:-translate-y-0.5">
                     <span class="material-symbols-outlined text-[20px]">person_add</span>
-                    Criar Minha Conta
+                    Criar Conta
                 </a>
                 <a href="/login" class="inline-flex justify-center items-center gap-2 px-7 py-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/25 text-white font-semibold text-sm hover:bg-white/20 transition-all">
                     <span class="material-symbols-outlined text-[20px]">login</span>

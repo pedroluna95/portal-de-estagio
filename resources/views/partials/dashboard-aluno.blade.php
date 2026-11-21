@@ -7,7 +7,7 @@
         <div>
             <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Área do Aluno</span>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
-                Olá, {{ session('user_name', 'Aluno') }}!
+                Bem-vindo de volta, {{ session('user_name', 'Aluno') }}!
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                 Acompanhe o cumprimento das horas e o andamento do seu estágio na UFCI-RJ.
@@ -118,10 +118,6 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <a href="{{ route('estagios.ficha', $estagioAtivo) }}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-sm transition-colors" title="Baixar Ficha de Frequência preenchida automaticamente">
-                        <span class="material-symbols-outlined text-[18px] text-emerald-600">download</span>
-                        Baixar Ficha (.xlsx)
-                    </a>
                     <a href="/controle-horas" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-colors">
                         <span class="material-symbols-outlined text-[18px]">calendar_month</span>
                         Abrir Folha de Ponto

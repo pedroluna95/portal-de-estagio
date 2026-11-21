@@ -251,7 +251,7 @@ class EstagioFlowTest extends TestCase
         $this->assertSame(360, $presenca->minutos);
         $this->assertNull($presenca->entrada);
         $this->assertNull($presenca->saida);
-        $this->assertArrayNotHasKey('horas', $presenca->getAttributes());
+        $this->assertSame(6.0, (float) $presenca->horas);
 
         $this->withSession(['usuario_id' => $alunoId])
             ->post(route('estagios.presencas.store', $stage), [

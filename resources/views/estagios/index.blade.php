@@ -11,7 +11,7 @@
             <div>
                 <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Módulo de Acompanhamento</span>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
-                    {{ $papel === 'orientador' ? 'Meus Estágios Orientados' : ($papel === 'supervisor' ? 'Estágios Sob Supervisão' : 'Controle de Horas e Frequência') }}
+                    {{ $papel === 'orientador' ? 'Meus Estágios Orientados' : ($papel === 'supervisor' ? 'Estágios sob supervisão' : 'Controle de Horas e Frequência') }}
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                     Acompanhe períodos, jornadas, folha de ponto e validações de horas do estágio.
@@ -124,10 +124,12 @@
                                     </td>
                                     <td class="px-5 py-3.5 text-right">
                                         <div class="inline-flex items-center gap-1.5 justify-end">
-                                            <a href="{{ route('estagios.ficha', $estagio) }}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors" title="Baixar Ficha de Frequência em Excel">
-                                                <span class="material-symbols-outlined text-[15px]">download</span>
-                                                Ficha
-                                            </a>
+                                            @if($papel === 'supervisor')
+                                                <a href="{{ route('estagios.ficha', $estagio) }}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors" title="Baixar Ficha de Frequência em Excel">
+                                                    <span class="material-symbols-outlined text-[15px]">download</span>
+                                                    Ficha
+                                                </a>
+                                            @endif
                                             <a href="{{ route('estagios.show', $estagio) }}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 transition-colors">
                                                 Visualizar
                                             </a>
@@ -156,10 +158,12 @@
                         </p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <a href="{{ route('estagios.ficha', $estagio) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors" title="Baixar Ficha de Frequência preenchida automaticamente">
-                            <span class="material-symbols-outlined text-[18px]">download</span>
-                            Baixar Ficha (.xlsx)
-                        </a>
+                        @if($papel === 'supervisor')
+                            <a href="{{ route('estagios.ficha', $estagio) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors" title="Baixar Ficha de Frequência preenchida automaticamente">
+                                <span class="material-symbols-outlined text-[18px]">download</span>
+                                Baixar Ficha (.xlsx)
+                            </a>
+                        @endif
                         @if($papel === 'orientador' && $estagio->status === 'ativo')
                             <form method="POST" action="{{ route('estagios.finalizar', $estagio) }}" onsubmit="return confirm('Deseja realmente finalizar este estágio?');">
                                 @csrf
@@ -200,9 +204,21 @@
                 <div class="flex items-center justify-between mb-5">
                     <div>
                         <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Folha de Frequência Mensal</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Selecione os dias cumpridos para registrar ponto ou validar presenças.</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            @if($papel === 'aluno' && !$estagio->jornada)
+                                O registro ficará disponível após a definição da jornada pelo supervisor.
+                            @else
+                                Selecione os dias cumpridos para registrar ponto ou validar presenças.
+                            @endif
+                        </p>
                     </div>
                     <div class="flex items-center gap-2">
+                        @if($papel === 'aluno' && $estagio->jornada)
+                            <button type="button" id="abrir-modal-presenca" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 px-3 py-2 text-xs font-semibold text-white transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">add</span>
+                                Registrar frequência
+                            </button>
+                        @endif
                         <button id="mes-anterior" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300">
                             <span class="material-symbols-outlined text-[18px]">chevron_left</span>
                         </button>
@@ -219,15 +235,51 @@
                 </div>
             </section>
 
+            @if($papel === 'aluno' && $estagio->jornada)
+                <div id="modal-presenca" data-aberto-por-erro="{{ $errors->any() ? 'true' : 'false' }}" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-presenca">
+                    <div class="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-2xl">
+                        <div class="flex items-center justify-between mb-5">
+                            <h2 id="titulo-modal-presenca" class="text-lg font-bold text-slate-900 dark:text-slate-100">Registrar frequência</h2>
+                            <button type="button" id="fechar-modal-presenca" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Fechar">
+                                <span class="material-symbols-outlined">close</span>
+                            </button>
+                        </div>
+
+                        <form method="POST" action="{{ route('estagios.presencas.store', $estagio) }}" class="space-y-4">
+                            @csrf
+                            <div>
+                                <label for="data-presenca" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Data</label>
+                                <input id="data-presenca" type="date" name="data" value="{{ old('data') }}" required class="w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 text-sm focus:border-blue-500 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label for="modo-presenca" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Tipo de registro</label>
+                                <select id="modo-presenca" name="modo" required class="w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 text-sm focus:border-blue-500 focus:ring-blue-500">
+                                    <option value="oficial" @selected(old('modo', 'oficial') === 'oficial')>Oficial — enviar ao supervisor</option>
+                                    <option value="pessoal" @selected(old('modo') === 'pessoal')>Pessoal — somente para meu controle</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="observacao-presenca" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Observação (opcional)</label>
+                                <textarea id="observacao-presenca" name="observacao" rows="3" maxlength="500" class="w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 text-sm focus:border-blue-500 focus:ring-blue-500">{{ old('observacao') }}</textarea>
+                            </div>
+                            <div class="flex justify-end gap-2 pt-2">
+                                <button type="button" id="cancelar-modal-presenca" class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Cancelar</button>
+                                <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-xs font-semibold text-white">Salvar frequência</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
             {{-- Script de dados para o calendário existente --}}
             <script id="dados-calendario-presencas" type="application/json">
-                {!! json_encode($calendarioData ?? ['hoje' => date('Y-m-d'), 'inicio' => $estagio->data_inicio->format('Y-m-d'), 'fim' => $estagio->data_fim->format('Y-m-d'), 'presencas' => []]) !!}
+                {!! json_encode($calendarioData) !!}
             </script>
         @else
             <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-12 text-center shadow-sm">
                 <span class="material-symbols-outlined text-slate-300 dark:text-slate-600 text-[56px]">calendar_today</span>
-                <p class="text-base font-bold text-slate-900 dark:text-slate-100 mt-3">Nenhum estágio em andamento</p>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Você não possui períodos de estágio ativos vinculados.</p>
+                <p class="text-base font-bold text-slate-900 dark:text-slate-100 mt-3">Você não possui um estágio ativo.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Aguarde o orientador inicializar o seu estágio ou vincular sua matrícula.</p>
             </div>
         @endif
     @endif

@@ -23,6 +23,10 @@ class Estagio extends Model
         'data_inicio',
         'data_fim',
         'status',
+        'ficha_assinada_path',
+        'ficha_assinada_em',
+        'relatorio_estagio_path',
+        'relatorio_estagio_em',
     ];
 
     protected function casts(): array
@@ -30,6 +34,8 @@ class Estagio extends Model
         return [
             'data_inicio' => 'date',
             'data_fim' => 'date',
+            'ficha_assinada_em' => 'datetime',
+            'relatorio_estagio_em' => 'datetime',
         ];
     }
 

@@ -28,6 +28,12 @@ docker compose exec app npm run build
 
 Acesse no navegador: **[http://localhost:8000](http://localhost:8000)**
 
+Ao atualizar uma instalação existente, aplique as novas migrações sem apagar os dados:
+
+```bash
+docker compose exec app php artisan migrate --force
+```
+
 - **Administrador padrão:** `admin@cefet.br` | Senha: `admin123`
 
 ---

@@ -11,7 +11,7 @@
             </div>
             <h1 class="text-3xl sm:text-4xl font-black tracking-tight mb-3">Trilha Completa do Estágio</h1>
             <p class="text-blue-100 text-base sm:text-lg leading-relaxed">
-                7 etapas estruturadas para você entender, formalizar, cumprir e concluir seu estágio com tranquilidade.
+                7 etapas para você completar e formalizar, cumprir e concluir seu estágio com tranquilidade.
             </p>
 
             <div class="flex flex-wrap gap-2.5 mt-6 text-xs sm:text-sm font-semibold">

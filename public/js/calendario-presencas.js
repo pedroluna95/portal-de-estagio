@@ -9,9 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const botaoAbrirModal = document.getElementById('abrir-modal-presenca');
     const botaoFecharModal = document.getElementById('fechar-modal-presenca');
     const botaoCancelarModal = document.getElementById('cancelar-modal-presenca');
-    const formulario = campoData?.form;
 
-    if (!dadosElement || !grade || !tituloMes || !botaoAnterior || !botaoProximo || !campoData || !modal) return;
+    if (!dadosElement || !grade || !tituloMes || !botaoAnterior || !botaoProximo) return;
 
     const dados = JSON.parse(dadosElement.textContent);
     const [anoHoje, mesHoje] = dados.hoje.split('-').map(Number);
@@ -33,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const dentroDoEstagio = (data) => data >= dados.inicio && data <= dados.fim;
 
     function selecionarDataInicial() {
+        if (!campoData) return;
         if (campoData.value) return;
 
         const [ano, mes, dia] = dados.hoje.split('-').map(Number);
@@ -51,12 +51,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function abrirModal() {
+        if (!modal || !campoData) return;
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         requestAnimationFrame(() => campoData.focus());
     }
 
     function fecharModal() {
+        if (!modal) return;
         modal.classList.add('hidden');
         modal.classList.remove('flex');
         botaoAbrirModal?.focus();
@@ -155,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 rotulo = 'Dia previsto, ainda não realizado';
             }
 
-            const podeSelecionar = estaNoPeriodo && previsto && !registro && chaveData < dados.hoje;
+            const podeSelecionar = Boolean(campoData && modal && estaNoPeriodo && previsto && !registro && chaveData < dados.hoje);
             grade.appendChild(criarCelula(dia, chaveData, status, rotulo, podeSelecionar));
         }
     }
@@ -168,18 +170,18 @@ document.addEventListener('DOMContentLoaded', () => {
         mesAtual = new Date(mesAtual.getFullYear(), mesAtual.getMonth() + 1, 1);
         renderizar();
     });
-    campoData.addEventListener('change', renderizar);
+    campoData?.addEventListener('change', renderizar);
     botaoAbrirModal?.addEventListener('click', abrirModal);
     botaoFecharModal?.addEventListener('click', fecharModal);
     botaoCancelarModal?.addEventListener('click', fecharModal);
-    modal.addEventListener('click', (evento) => {
+    modal?.addEventListener('click', (evento) => {
         if (evento.target === modal) fecharModal();
     });
     document.addEventListener('keydown', (evento) => {
-        if (evento.key === 'Escape' && !modal.classList.contains('hidden')) fecharModal();
+        if (evento.key === 'Escape' && modal && !modal.classList.contains('hidden')) fecharModal();
     });
     selecionarDataInicial();
     renderizar();
 
-    if (modal.dataset.abertoPorErro === 'true') abrirModal();
+    if (modal?.dataset.abertoPorErro === 'true') abrirModal();
 });

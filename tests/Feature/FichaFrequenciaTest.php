@@ -164,6 +164,45 @@ class FichaFrequenciaTest extends TestCase
         $dados = $this->criarCenarioEstagio('2026-10-27', '2026-11-27', 4.0);
         $estagio = $dados['estagio'];
 
+        // Registrar presenças aprovadas nos dias 27, 29 e 30 de Outubro
+        Presenca::create([
+            'estagio_id' => $estagio->id,
+            'data' => '2026-10-27',
+            'horas' => 4.0,
+            'modo' => 'oficial',
+            'status' => 'aprovada',
+        ]);
+        Presenca::create([
+            'estagio_id' => $estagio->id,
+            'data' => '2026-10-29',
+            'horas' => 4.0,
+            'modo' => 'oficial',
+            'status' => 'aprovada',
+        ]);
+        Presenca::create([
+            'estagio_id' => $estagio->id,
+            'data' => '2026-10-30',
+            'horas' => 4.0,
+            'modo' => 'oficial',
+            'status' => 'aprovada',
+        ]);
+
+        // Registrar presença aprovada nos dias 03 e 04 de Novembro
+        Presenca::create([
+            'estagio_id' => $estagio->id,
+            'data' => '2026-11-03',
+            'horas' => 4.0,
+            'modo' => 'oficial',
+            'status' => 'aprovada',
+        ]);
+        Presenca::create([
+            'estagio_id' => $estagio->id,
+            'data' => '2026-11-04',
+            'horas' => 4.0,
+            'modo' => 'oficial',
+            'status' => 'aprovada',
+        ]);
+
         // Registrar uma falta oficial (recusada) no dia 05/11/2026
         Presenca::create([
             'estagio_id' => $estagio->id,
@@ -182,16 +221,16 @@ class FichaFrequenciaTest extends TestCase
         $this->assertNull($sheet->getCell('E17')->getValue()); // Dia 1
         $this->assertNull($sheet->getCell('AI17')->getValue()); // Dia 26
 
-        // Dia 27 (Terça-feira): vigência ativa -> 'C' (Compareceu)
+        // Dia 27 (Terça-feira): vigência ativa com ponto aprovado -> 'C' (Compareceu)
         $this->assertEquals('C', $sheet->getCell('AJ17')->getValue());
 
         // Dia 28 (Quarta-feira): Dia do Servidor Público (Feriado escolar) -> 'X'
         $this->assertEquals('X', $sheet->getCell('AK17')->getValue());
 
-        // Dia 29 (Quinta-feira): dia útil de vigência -> 'C'
+        // Dia 29 (Quinta-feira): dia útil com ponto aprovado -> 'C'
         $this->assertEquals('C', $sheet->getCell('AL17')->getValue());
 
-        // Dia 30 (Sexta-feira): dia útil de vigência -> 'C'
+        // Dia 30 (Sexta-feira): dia útil com ponto aprovado -> 'C'
         $this->assertEquals('C', $sheet->getCell('AM17')->getValue());
 
         // Dia 31 (Sábado): Fim de semana -> 'X'
@@ -204,18 +243,26 @@ class FichaFrequenciaTest extends TestCase
         // Dia 2 (Segunda-feira): Finados (Feriado Nacional) -> 'X'
         $this->assertEquals('X', $sheet->getCell('H18')->getValue());
 
-        // Dia 3 e 4 (Terça e Quarta): dias úteis -> 'C'
+        // Dia 3 e 4 (Terça e Quarta): dias úteis com ponto aprovado -> 'C'
         $this->assertEquals('C', $sheet->getCell('I18')->getValue());
         $this->assertEquals('C', $sheet->getCell('J18')->getValue());
 
         // Dia 5 (Quinta-feira): falta registrada (recusada) -> 'F'
         $this->assertEquals('F', $sheet->getCell('L18')->getValue());
 
+        // Dia 6 (Sexta-feira): anterior a hoje (21/11/2026) sem ponto registrado -> 'F' (Falta)
+        $this->assertEquals('F', $sheet->getCell('M18')->getValue());
+
         // Dia 15 (Domingo): Proclamação da República -> 'X'
         $this->assertEquals('X', $sheet->getCell('W18')->getValue());
 
         // Dia 20 (Sexta-feira): Consciência Negra (Feriado Nacional/RJ) -> 'X'
         $this->assertEquals('X', $sheet->getCell('AC18')->getValue());
+
+        // Dia 23 a 27/11 (Segunda a Sexta): dias úteis que ainda faltam na vigência (futuros em relação a 21/11/2026) -> vazios/nulos
+        $this->assertNull($sheet->getCell('AF18')->getValue()); // Dia 23 (Segunda)
+        $this->assertNull($sheet->getCell('AG18')->getValue()); // Dia 24 (Terça)
+        $this->assertNull($sheet->getCell('AJ18')->getValue()); // Dia 27 (Sexta)
 
         // Dias após 27/11 (ex: dia 28, 29, 30) -> fora da vigência -> vazios/nulos
         $this->assertNull($sheet->getCell('AK18')->getValue()); // Dia 28
@@ -228,21 +275,43 @@ class FichaFrequenciaTest extends TestCase
         $dados = $this->criarCenarioEstagio('2026-10-27', '2026-11-27', 4.0);
         $estagio = $dados['estagio'];
 
+        // Registrar 3 presenças aprovadas em Outubro (dias 27, 29, 30)
+        foreach (['2026-10-27', '2026-10-29', '2026-10-30'] as $data) {
+            Presenca::create([
+                'estagio_id' => $estagio->id,
+                'data' => $data,
+                'horas' => 4.0,
+                'modo' => 'oficial',
+                'status' => 'aprovada',
+            ]);
+        }
+
+        // Registrar 2 presenças aprovadas em Novembro (dias 03, 04)
+        foreach (['2026-11-03', '2026-11-04'] as $data) {
+            Presenca::create([
+                'estagio_id' => $estagio->id,
+                'data' => $data,
+                'horas' => 4.0,
+                'modo' => 'oficial',
+                'status' => 'aprovada',
+            ]);
+        }
+
         $service = new FichaFrequenciaService();
         $spreadsheet = $service->preencherFicha($estagio);
         $sheet = $spreadsheet->getActiveSheet();
 
-        // Em Outubro (linha 17): 3 presenças (dias 27, 29, 30)
+        // Em Outubro (linha 17): 3 presenças aprovadas
         $this->assertEquals(3, $sheet->getCell('AO17')->getCalculatedValue());
         $this->assertEquals(12, $sheet->getCell('AQ17')->getCalculatedValue()); // 3 * 4h = 12h
 
-        // Em Novembro (linha 18): 18 presenças
-        $this->assertEquals(18, $sheet->getCell('AO18')->getCalculatedValue());
-        $this->assertEquals(72, $sheet->getCell('AQ18')->getCalculatedValue()); // 18 * 4h = 72h
+        // Em Novembro (linha 18): 2 presenças aprovadas
+        $this->assertEquals(2, $sheet->getCell('AO18')->getCalculatedValue());
+        $this->assertEquals(8, $sheet->getCell('AQ18')->getCalculatedValue()); // 2 * 4h = 8h
 
         // Totais na linha 20
-        $this->assertEquals(21, $sheet->getCell('AO20')->getCalculatedValue()); // 3 + 18 = 21 presenças
-        $this->assertEquals(84, $sheet->getCell('AQ20')->getCalculatedValue()); // 12 + 72 = 84 horas
+        $this->assertEquals(5, $sheet->getCell('AO20')->getCalculatedValue()); // 3 + 2 = 5 presenças
+        $this->assertEquals(20, $sheet->getCell('AQ20')->getCalculatedValue()); // 12 + 8 = 20 horas
     }
 
     public function test_diferentes_periodos_de_vigencia_semestre_letivo(): void
@@ -250,6 +319,15 @@ class FichaFrequenciaTest extends TestCase
         // Período de 01/03/2026 a 30/06/2026 (4 meses com 6h diárias)
         $dados = $this->criarCenarioEstagio('2026-03-01', '2026-06-30', 6.0);
         $estagio = $dados['estagio'];
+
+        // Registrar 1 presença aprovada em Março
+        Presenca::create([
+            'estagio_id' => $estagio->id,
+            'data' => '2026-03-02',
+            'horas' => 6.0,
+            'modo' => 'oficial',
+            'status' => 'aprovada',
+        ]);
 
         $service = new FichaFrequenciaService();
         $spreadsheet = $service->preencherFicha($estagio);
@@ -279,12 +357,12 @@ class FichaFrequenciaTest extends TestCase
         $this->assertNull($sheet->getCell('D14')->getValue()); // Julho
         $this->assertNull($sheet->getCell('D19')->getValue()); // Dezembro
 
-        // Verificar cálculo do total
+        // Verificar cálculo do total com a presença registrada
         $totalPresencas = $sheet->getCell('AO20')->getCalculatedValue();
         $totalHoras = $sheet->getCell('AQ20')->getCalculatedValue();
 
-        $this->assertGreaterThan(70, $totalPresencas);
-        $this->assertEquals($totalPresencas * 6, $totalHoras);
+        $this->assertEquals(1, $totalPresencas);
+        $this->assertEquals(6, $totalHoras);
     }
 
     public function test_download_requer_autenticacao(): void
@@ -296,7 +374,7 @@ class FichaFrequenciaTest extends TestCase
         $response->assertRedirect('/login');
     }
 
-    public function test_aluno_pode_baixar_ficha_do_proprio_estagio(): void
+    public function test_aluno_nao_pode_baixar_ficha(): void
     {
         $dados = $this->criarCenarioEstagio();
         $estagio = $dados['estagio'];
@@ -304,60 +382,146 @@ class FichaFrequenciaTest extends TestCase
         $response = $this->withSession(['usuario_id' => $dados['userAluno']->user_ID])
             ->get(route('estagios.ficha', $estagio));
 
-        $response->assertOk();
-        $response->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $response->assertForbidden();
     }
 
-    public function test_aluno_nao_pode_baixar_ficha_de_outro_aluno(): void
+    public function test_orientador_nao_pode_baixar_ficha(): void
     {
         $dados = $this->criarCenarioEstagio();
         $estagio = $dados['estagio'];
 
-        $outroAluno = Usuario::create([
-            'Nome' => 'Outro Aluno',
-            'Email' => 'outro@cefet.br',
+        $resOrientador = $this->withSession(['usuario_id' => $dados['userOrientador']->user_ID])
+            ->get(route('estagios.ficha', $estagio));
+
+        $resOrientador->assertForbidden();
+    }
+
+    public function test_somente_supervisor_pode_baixar_ficha(): void
+    {
+        $dados = $this->criarCenarioEstagio();
+        $estagio = $dados['estagio'];
+
+        $resSupervisor = $this->withSession(['usuario_id' => $dados['userSupervisor']->user_ID])
+            ->get(route('estagios.ficha', $estagio));
+        $resSupervisor->assertOk();
+        $resSupervisor->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    }
+
+    public function test_supervisor_de_outro_estagio_nao_pode_baixar_ficha(): void
+    {
+        $dados = $this->criarCenarioEstagio();
+        $estagio = $dados['estagio'];
+
+        $outroUser = Usuario::create([
+            'Nome' => 'Outro Supervisor',
+            'Email' => 'outro.sup@techcorp.com',
             'Senha' => bcrypt('senha123'),
-            'atribuicao_id' => 2,
+            'atribuicao_id' => 4,
         ]);
-        Aluno::create([
-            'user_id' => $outroAluno->user_ID,
-            'nome' => $outroAluno->Nome,
-            'matricula' => '20269999INF',
-            'curso' => 'Engenharia de Controle e Automação',
+        Supervisor::create([
+            'user_ID' => $outroUser->user_ID,
+            'cargo' => 'Coordenador',
+            'empresa' => 'Outra Empresa',
         ]);
 
-        $response = $this->withSession(['usuario_id' => $outroAluno->user_ID])
+        $response = $this->withSession(['usuario_id' => $outroUser->user_ID])
             ->get(route('estagios.ficha', $estagio));
 
         $response->assertNotFound();
     }
 
-    public function test_orientador_e_supervisor_podem_baixar_ficha(): void
-    {
-        $dados = $this->criarCenarioEstagio();
-        $estagio = $dados['estagio'];
-
-        // Orientador
-        $resOrientador = $this->withSession(['usuario_id' => $dados['userOrientador']->user_ID])
-            ->get(route('estagios.ficha', $estagio));
-        $resOrientador->assertOk();
-
-        // Supervisor
-        $resSupervisor = $this->withSession(['usuario_id' => $dados['userSupervisor']->user_ID])
-            ->get(route('estagios.ficha', $estagio));
-        $resSupervisor->assertOk();
-    }
-
     public function test_rota_publica_ficha_frequencia(): void
     {
-        // Sem autenticação -> baixa modelo em branco
+        // Rota pública para modelo em branco do documento
         $response = $this->get(route('ficha.download'));
         $response->assertOk();
 
-        // Com autenticação de aluno que possui estágio -> baixa preenchida
+        // Mesmo autenticado, baixa sempre o modelo em branco
         $dados = $this->criarCenarioEstagio();
         $responseAuth = $this->withSession(['usuario_id' => $dados['userAluno']->user_ID])
             ->get(route('ficha.download'));
         $responseAuth->assertOk();
+    }
+
+    public function test_supervisor_faz_upload_ficha_assinada_e_orientador_recebe(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $dados = $this->criarCenarioEstagio();
+        $estagio = $dados['estagio'];
+
+        $arquivoFicha = \Illuminate\Http\UploadedFile::fake()->create('ficha_assinada.pdf', 500, 'application/pdf');
+
+        // Aluno tenta fazer upload da ficha assinada -> Bloqueado (403)
+        $this->withSession(['usuario_id' => $dados['userAluno']->user_ID])
+            ->post(route('estagios.upload.ficha', $estagio), [
+                'ficha_assinada' => $arquivoFicha,
+            ])->assertForbidden();
+
+        // Supervisor faz upload da ficha assinada com sucesso
+        $this->withSession(['usuario_id' => $dados['userSupervisor']->user_ID])
+            ->post(route('estagios.upload.ficha', $estagio), [
+                'ficha_assinada' => $arquivoFicha,
+            ])->assertRedirect(route('estagios.show', $estagio))
+            ->assertSessionHas('success');
+
+        $estagio->refresh();
+        $this->assertNotNull($estagio->ficha_assinada_path);
+        \Illuminate\Support\Facades\Storage::disk('local')->assertExists($estagio->ficha_assinada_path);
+
+        // Aluno tenta baixar a ficha assinada -> Bloqueado (403)
+        $this->withSession(['usuario_id' => $dados['userAluno']->user_ID])
+            ->get(route('estagios.download.ficha', $estagio))
+            ->assertForbidden();
+
+        // Supervisor tenta baixar pela rota do orientador -> Bloqueado (403)
+        $this->withSession(['usuario_id' => $dados['userSupervisor']->user_ID])
+            ->get(route('estagios.download.ficha', $estagio))
+            ->assertForbidden();
+
+        // Somente Orientador baixa a ficha assinada -> 200 OK
+        $resOrientador = $this->withSession(['usuario_id' => $dados['userOrientador']->user_ID])
+            ->get(route('estagios.download.ficha', $estagio));
+        $resOrientador->assertOk();
+    }
+
+    public function test_aluno_faz_upload_relatorio_estagio_e_orientador_recebe(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $dados = $this->criarCenarioEstagio();
+        $estagio = $dados['estagio'];
+
+        $arquivoRelatorio = \Illuminate\Http\UploadedFile::fake()->create('relatorio_estagio.pdf', 1024, 'application/pdf');
+
+        // Supervisor tenta fazer upload do relatório -> Bloqueado (403)
+        $this->withSession(['usuario_id' => $dados['userSupervisor']->user_ID])
+            ->post(route('estagios.upload.relatorio', $estagio), [
+                'relatorio_estagio' => $arquivoRelatorio,
+            ])->assertForbidden();
+
+        // Aluno faz upload do relatório com sucesso
+        $this->withSession(['usuario_id' => $dados['userAluno']->user_ID])
+            ->post(route('estagios.upload.relatorio', $estagio), [
+                'relatorio_estagio' => $arquivoRelatorio,
+            ])->assertRedirect(route('estagios.show', $estagio))
+            ->assertSessionHas('success');
+
+        $estagio->refresh();
+        $this->assertNotNull($estagio->relatorio_estagio_path);
+        \Illuminate\Support\Facades\Storage::disk('local')->assertExists($estagio->relatorio_estagio_path);
+
+        // Aluno tenta baixar o relatório pela rota do orientador -> Bloqueado (403)
+        $this->withSession(['usuario_id' => $dados['userAluno']->user_ID])
+            ->get(route('estagios.download.relatorio', $estagio))
+            ->assertForbidden();
+
+        // Supervisor tenta baixar o relatório -> Bloqueado (403)
+        $this->withSession(['usuario_id' => $dados['userSupervisor']->user_ID])
+            ->get(route('estagios.download.relatorio', $estagio))
+            ->assertForbidden();
+
+        // Somente Orientador baixa o relatório -> 200 OK
+        $resOrientador = $this->withSession(['usuario_id' => $dados['userOrientador']->user_ID])
+            ->get(route('estagios.download.relatorio', $estagio));
+        $resOrientador->assertOk();
     }
 }

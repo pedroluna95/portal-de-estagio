@@ -15,7 +15,7 @@ class PerfilController extends Controller
     {
         $usuario = Usuario::findOrFail($request->session()->get('usuario_id'));
 
-        return view('perfil', [
+        return view('aluno.perfil', [
             'usuario'    => $usuario,
             'cursoAluno' => $usuario->curso,
         ]);

@@ -65,11 +65,17 @@ class EstagioController extends Controller
             $frequenciasPendentes = $estagios->sum(fn (Estagio $estagio) =>
                 $estagio->presencas->where('status', 'pendente')->count()
             );
+            $estagio = $estagios->first(fn (Estagio $estagio) =>
+                $this->estagioService->statusApresentacao($estagio) === Estagio::STATUS_ATIVO
+            );
 
             return view('estagios.index', [
                 'papel' => 'supervisor',
                 'estagios' => $estagios,
                 'frequenciasPendentes' => $frequenciasPendentes,
+                'estagio' => $estagio,
+                'metricas' => $estagio ? $this->estagioService->metricas($estagio) : [],
+                'calendarioData' => $estagio ? $this->dadosCalendario($estagio) : null,
             ]);
         }
 
@@ -81,15 +87,17 @@ class EstagioController extends Controller
         $estagioAtivo = $estagios->first(fn (Estagio $estagio) =>
             $this->estagioService->statusApresentacao($estagio) === Estagio::STATUS_ATIVO
         );
-        $metricas = $estagios->mapWithKeys(fn (Estagio $estagio) => [
-            $estagio->id => $this->estagioService->metricas($estagio),
-        ]);
+        $metricas = $estagioAtivo
+            ? $this->estagioService->metricas($estagioAtivo)
+            : [];
 
         return view('estagios.index', [
             'papel' => 'aluno',
             'estagios' => $estagios,
+            'estagio' => $estagioAtivo,
             'estagioAtivo' => $estagioAtivo,
             'metricas' => $metricas,
+            'calendarioData' => $estagioAtivo ? $this->dadosCalendario($estagioAtivo) : null,
         ]);
     }
 
@@ -177,28 +185,36 @@ class EstagioController extends Controller
             'supervisoresDisponiveis' => $supervisoresDisponiveis,
             'metricas' => $this->estagioService->metricas($estagio),
             'estagioService' => $this->estagioService,
-            'calendarData' => [
-                'inicio' => $estagio->data_inicio->toDateString(),
-                'fim' => $estagio->data_fim->toDateString(),
-                'hoje' => today()->toDateString(),
-                'dias' => $estagio->jornada
-                    ? collect(['segunda' => 1, 'terca' => 2, 'quarta' => 3, 'quinta' => 4, 'sexta' => 5, 'sabado' => 6, 'domingo' => 7])
-                        ->filter(fn (int $dia, string $campo) => $estagio->jornada->{$campo})
-                        ->values()
-                    : [],
-                'presencas' => $estagio->presencas
-                    ->groupBy(fn ($presenca) => $presenca->data->toDateString())
-                    ->map(function ($presencasDoDia) {
-                        $oficial = $presencasDoDia->firstWhere('modo', Presenca::MODO_OFICIAL);
-                        $presenca = $oficial ?? $presencasDoDia->first();
-
-                        return [
-                            'modo' => $presenca->modo,
-                            'status' => $presenca->status,
-                        ];
-                    }),
-            ],
+            'calendarData' => $this->dadosCalendario($estagio),
         ]);
+    }
+
+    private function dadosCalendario(Estagio $estagio): array
+    {
+        $estagio->loadMissing(['jornada', 'presencas']);
+
+        return [
+            'inicio' => $estagio->data_inicio->toDateString(),
+            'fim' => $estagio->data_fim->toDateString(),
+            'hoje' => today()->toDateString(),
+            'dias' => $estagio->jornada
+                ? collect(['segunda' => 1, 'terca' => 2, 'quarta' => 3, 'quinta' => 4, 'sexta' => 5, 'sabado' => 6, 'domingo' => 7])
+                    ->filter(fn (int $dia, string $campo) => $estagio->jornada->{$campo})
+                    ->values()
+                    ->all()
+                : [],
+            'presencas' => $estagio->presencas
+                ->groupBy(fn (Presenca $presenca) => $presenca->data->toDateString())
+                ->map(function ($presencasDoDia) {
+                    $oficial = $presencasDoDia->firstWhere('modo', Presenca::MODO_OFICIAL);
+                    $presenca = $oficial ?? $presencasDoDia->first();
+
+                    return [
+                        'modo' => $presenca->modo,
+                        'status' => $presenca->status,
+                    ];
+                }),
+        ];
     }
 
     public function atribuirSupervisor(Request $request, int $estagioId)
@@ -247,7 +263,8 @@ class EstagioController extends Controller
 
     public function downloadFicha(Request $request, int $estagioId, FichaFrequenciaService $fichaService)
     {
-        $estagio = $this->estagioService->estagioAcessivel($request, $estagioId);
+        $supervisor = $this->estagioService->supervisorAtual($request);
+        $estagio = $supervisor->estagios()->whereKey($estagioId)->firstOrFail();
         $ano = $request->query('ano') ? (int) $request->query('ano') : null;
 
         return $fichaService->downloadResponse($estagio, $ano);
@@ -255,25 +272,90 @@ class EstagioController extends Controller
 
     public function downloadMinhaFicha(Request $request, FichaFrequenciaService $fichaService)
     {
-        if (! $request->session()->has('usuario_id')) {
-            return response()->download($fichaService->getTemplatePath());
+        return response()->download($fichaService->getTemplatePath());
+    }
+
+    public function uploadFichaAssinada(Request $request, int $estagioId)
+    {
+        $supervisor = $this->estagioService->supervisorAtual($request);
+        $estagio = $supervisor->estagios()->whereKey($estagioId)->firstOrFail();
+
+        $request->validate([
+            'ficha_assinada' => ['required', 'file', 'mimes:pdf,xlsx,png,jpg', 'max:10240'],
+        ], [
+            'ficha_assinada.required' => 'Selecione o arquivo da ficha de frequência assinada.',
+            'ficha_assinada.mimes' => 'O arquivo da ficha deve ser em formato PDF, XLSX, PNG ou JPG.',
+            'ficha_assinada.max' => 'O tamanho máximo do arquivo é de 10MB.',
+        ]);
+
+        $arquivo = $request->file('ficha_assinada');
+        $caminho = $arquivo->store('fichas_assinadas', 'local');
+
+        // Remove arquivo antigo se existir
+        if ($estagio->ficha_assinada_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($estagio->ficha_assinada_path)) {
+            \Illuminate\Support\Facades\Storage::disk('local')->delete($estagio->ficha_assinada_path);
         }
 
-        try {
-            $aluno = $this->estagioService->alunoAtual($request);
-            $estagio = $aluno->estagios()
-                ->where('status', Estagio::STATUS_ATIVO)
-                ->latest('data_inicio')
-                ->first()
-                ?? $aluno->estagios()->latest('data_inicio')->first();
+        $estagio->update([
+            'ficha_assinada_path' => $caminho,
+            'ficha_assinada_em' => now(),
+        ]);
 
-            if (! $estagio) {
-                return response()->download($fichaService->getTemplatePath());
-            }
+        return redirect()->route('estagios.show', $estagio)
+            ->with('success', 'Ficha de frequência assinada enviada com sucesso para o orientador!');
+    }
 
-            return $fichaService->downloadResponse($estagio);
-        } catch (\Throwable) {
-            return response()->download($fichaService->getTemplatePath());
+    public function uploadRelatorio(Request $request, int $estagioId)
+    {
+        $aluno = $this->estagioService->alunoAtual($request);
+        $estagio = $aluno->estagios()->whereKey($estagioId)->firstOrFail();
+
+        $request->validate([
+            'relatorio_estagio' => ['required', 'file', 'mimes:pdf,docx,doc', 'max:20480'],
+        ], [
+            'relatorio_estagio.required' => 'Selecione o arquivo do relatório de estágio.',
+            'relatorio_estagio.mimes' => 'O relatório deve ser em formato PDF ou DOCX/DOC.',
+            'relatorio_estagio.max' => 'O tamanho máximo do relatório é de 20MB.',
+        ]);
+
+        $arquivo = $request->file('relatorio_estagio');
+        $caminho = $arquivo->store('relatorios_estagio', 'local');
+
+        // Remove arquivo antigo se existir
+        if ($estagio->relatorio_estagio_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($estagio->relatorio_estagio_path)) {
+            \Illuminate\Support\Facades\Storage::disk('local')->delete($estagio->relatorio_estagio_path);
         }
+
+        $estagio->update([
+            'relatorio_estagio_path' => $caminho,
+            'relatorio_estagio_em' => now(),
+        ]);
+
+        return redirect()->route('estagios.show', $estagio)
+            ->with('success', 'Relatório de estágio enviado com sucesso para o orientador!');
+    }
+
+    public function downloadFichaAssinada(Request $request, int $estagioId)
+    {
+        $orientador = $this->estagioService->orientadorAtual($request);
+        $estagio = $orientador->estagios()->whereKey($estagioId)->firstOrFail();
+
+        if (! $estagio->ficha_assinada_path || ! \Illuminate\Support\Facades\Storage::disk('local')->exists($estagio->ficha_assinada_path)) {
+            abort(404, 'Ficha de frequência assinada não encontrada.');
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->download($estagio->ficha_assinada_path);
+    }
+
+    public function downloadRelatorio(Request $request, int $estagioId)
+    {
+        $orientador = $this->estagioService->orientadorAtual($request);
+        $estagio = $orientador->estagios()->whereKey($estagioId)->firstOrFail();
+
+        if (! $estagio->relatorio_estagio_path || ! \Illuminate\Support\Facades\Storage::disk('local')->exists($estagio->relatorio_estagio_path)) {
+            abort(404, 'Relatório de estágio não encontrado.');
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->download($estagio->relatorio_estagio_path);
     }
 }

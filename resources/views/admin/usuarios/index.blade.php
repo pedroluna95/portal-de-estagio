@@ -16,7 +16,7 @@
                 <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Administração</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
-                Gerenciador Geral de Usuários
+                Gerenciar usuários
             </h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Consulte, cadastre, edite perfis e alterne o status de acesso dos usuários do portal.
