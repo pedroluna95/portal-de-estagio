@@ -71,8 +71,9 @@ class EstagioService
         $estagio->loadMissing('jornada');
         $presencas = $estagio->presencas()->get();
         $presencasOficiais = $presencas->where('modo', Presenca::MODO_OFICIAL);
-        $aprovadas = $presencasOficiais
-            ->where('status', Presenca::STATUS_APROVADA)
+        $presencasOficiaisAprovadas = $presencasOficiais->where('status', Presenca::STATUS_APROVADA);
+        $totalPresencasAprovadas = $presencasOficiaisAprovadas->count();
+        $aprovadas = $presencasOficiaisAprovadas
             ->sum(fn (Presenca $presenca) => $presenca->minutos);
         $pessoaisContabilizadas = 0;
         $horasProgresso = $aprovadas;
@@ -125,6 +126,7 @@ class EstagioService
         $percentualPessoal = min(100 - $percentualOficial, $pessoaisContabilizadas / $metaMinutos * 100);
 
         return [
+            'total_presencas_aprovadas' => $totalPresencasAprovadas,
             'aprovadas_minutos' => $aprovadas,
             'pessoais_contabilizadas_minutos' => $pessoaisContabilizadas,
             'horas_progresso_minutos' => $horasProgresso,

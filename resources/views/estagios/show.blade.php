@@ -59,7 +59,7 @@
         {{-- Cards de Metrificação --}}
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-5">
             <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Carga Mínima</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Carga Mínima</span>
                 <p class="text-2xl font-black text-slate-900 dark:text-slate-100 mt-1">{{ $metricas['meta_horas'] }}h</p>
             </div>
             <div class="p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/40">
@@ -75,7 +75,7 @@
                 <p class="text-2xl font-black text-amber-700 dark:text-amber-300 mt-1">{{ $metricas['pendentes_formatadas'] }}</p>
             </div>
             <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Restantes</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Restantes</span>
                 <p class="text-2xl font-black text-slate-900 dark:text-slate-100 mt-1">{{ $metricas['restantes_formatadas'] }}</p>
             </div>
         </div>
@@ -152,7 +152,7 @@
                                 {{ $estagio->ficha_assinada_path ? 'Substituir ficha assinada' : 'Fazer upload da ficha assinada' }} (PDF/XLSX/Imagem)
                             </label>
                             <input type="file" name="ficha_assinada" accept=".pdf,.xlsx,.png,.jpg,.jpeg" required
-                                   class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-slate-800 dark:file:text-slate-200" />
+                                   class="block w-full text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-slate-800 dark:file:text-slate-200" />
                         </div>
                         <button type="submit" class="w-full inline-flex justify-center items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-colors">
                             <span class="material-symbols-outlined text-[16px]">upload_file</span>
@@ -213,7 +213,7 @@
                                 {{ $estagio->relatorio_estagio_path ? 'Substituir relatório' : 'Fazer upload do relatório de estágio' }} (PDF/DOCX)
                             </label>
                             <input type="file" name="relatorio_estagio" accept=".pdf,.doc,.docx" required
-                                   class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-slate-800 dark:file:text-slate-200" />
+                                   class="block w-full text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-slate-800 dark:file:text-slate-200" />
                         </div>
                         <button type="submit" class="w-full inline-flex justify-center items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-colors">
                             <span class="material-symbols-outlined text-[16px]">upload_file</span>
@@ -229,6 +229,252 @@
                     </div>
                 @endif
             </div>
+        </div>
+    </section>
+
+    {{-- Seção: Avaliações do Estágio (Ficha de Frequência e Relatório) --}}
+    <section class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-sm space-y-6">
+        <div class="border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-2 mb-1">
+                <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-[24px]">rate_review</span>
+                <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Avaliações do Estágio e Dados da Ficha</h2>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+                Acompanhamento completo de presenças, carga horária e conceitos atribuídos pelo supervisor e professor orientador segundo a Ficha Individual de Frequência oficial.
+            </p>
+        </div>
+
+        {{-- Resumo Geral da Ficha (Presenças, Carga Horária e Notas) --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-start justify-between">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total de Presenças (C)</span>
+                    <p class="text-2xl font-black text-slate-900 dark:text-slate-100 mt-1">{{ $metricas['total_presencas_aprovadas'] }} dias</p>
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Dias oficiais validados</span>
+                </div>
+                <span class="material-symbols-outlined text-emerald-600 text-[28px]">event_available</span>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-start justify-between">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Carga Horária Total</span>
+                    <p class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{{ $metricas['aprovadas_formatadas'] }}</p>
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">De {{ $metricas['meta_horas'] }}h previstas</span>
+                </div>
+                <span class="material-symbols-outlined text-blue-600 text-[28px]">schedule</span>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-start justify-between">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Avaliação do Supervisor</span>
+                    <p class="text-2xl font-black text-slate-900 dark:text-slate-100 mt-1">
+                        @if($estagio->avaliacao_supervisor_em)
+                            {{ count(array_filter($estagio->avaliacao_supervisor ?? [])) }}/18 <span class="text-xs font-semibold text-slate-500">itens</span>
+                        @else
+                            <span class="text-sm font-semibold text-amber-600 dark:text-amber-400">Pendente</span>
+                        @endif
+                    </p>
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">
+                        {{ $estagio->avaliacao_supervisor_em ? 'Em ' . $estagio->avaliacao_supervisor_em->format('d/m/Y') : 'Aguardando supervisor' }}
+                    </span>
+                </div>
+                <span class="material-symbols-outlined text-purple-600 text-[28px]">badge</span>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-start justify-between">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Conceito do Orientador</span>
+                    <p class="text-2xl font-black text-slate-900 dark:text-slate-100 mt-1">
+                        @if($estagio->avaliacao_orientador_nota)
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-black text-lg">
+                                {{ $estagio->avaliacao_orientador_nota }}
+                            </span>
+                        @else
+                            <span class="text-sm font-semibold text-amber-600 dark:text-amber-400">Pendente</span>
+                        @endif
+                    </p>
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">
+                        {{ $estagio->avaliacao_orientador_em ? 'Em ' . $estagio->avaliacao_orientador_em->format('d/m/Y') : 'Aguardando orientador' }}
+                    </span>
+                </div>
+                <span class="material-symbols-outlined text-indigo-600 text-[28px]">school</span>
+            </div>
+        </div>
+
+        {{-- Painel 1: Formulário / Visualização da Avaliação Conceitual do Supervisor (18 Critérios) --}}
+        <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 p-5 bg-slate-50/50 dark:bg-slate-800/30">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-700">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-purple-600 text-[20px]">person_check</span>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">
+                            Avaliação Conceitual do Estagiário (Uso do Supervisor na Empresa)
+                        </h3>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Critérios oficiais da Ficha de Frequência do CEFET/RJ: A (Excelente), B (Bom), R (Regular), D (Aceitável), E (Insuficiente).
+                    </p>
+                </div>
+                @if($estagio->avaliacao_supervisor_em)
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60">
+                        Preenchido em {{ $estagio->avaliacao_supervisor_em->format('d/m/Y H:i') }}
+                    </span>
+                @else
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/60">
+                        Não preenchido
+                    </span>
+                @endif
+            </div>
+
+            @if($papel === 'supervisor')
+                {{-- Formulário editável pelo Supervisor --}}
+                <form method="POST" action="{{ route('estagios.avaliacao.supervisor', $estagio) }}" class="space-y-4">
+                    @csrf
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        @foreach($criteriosFicha as $codigo => $titulo)
+                            @php
+                                $valorAtual = $estagio->avaliacao_supervisor[$codigo] ?? '';
+                            @endphp
+                            <div class="flex items-center justify-between gap-3 p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                                <span class="text-xs font-medium text-slate-800 dark:text-slate-200">
+                                    <strong class="text-slate-500 dark:text-slate-400">{{ $codigo }}</strong> - {{ $titulo }}
+                                </span>
+                                <select name="criterios[{{ $codigo }}]" class="text-xs font-bold rounded-lg border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-1 px-2 focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="">—</option>
+                                    <option value="A" {{ $valorAtual === 'A' ? 'selected' : '' }}>A (Excelente)</option>
+                                    <option value="B" {{ $valorAtual === 'B' ? 'selected' : '' }}>B (Bom)</option>
+                                    <option value="R" {{ $valorAtual === 'R' ? 'selected' : '' }}>R (Regular)</option>
+                                    <option value="D" {{ $valorAtual === 'D' ? 'selected' : '' }}>D (Aceitável)</option>
+                                    <option value="E" {{ $valorAtual === 'E' ? 'selected' : '' }}>E (Insuficiente)</option>
+                                </select>
+                            </div>
+                        @endforeach
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-sm transition-colors">
+                            <span class="material-symbols-outlined text-[16px]">save</span>
+                            Salvar Avaliação do Supervisor
+                        </button>
+                    </div>
+                </form>
+            @else
+                {{-- Visualização dos critérios do supervisor para Orientador e Aluno --}}
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    @foreach($criteriosFicha as $codigo => $titulo)
+                        @php
+                            $valorAtual = $estagio->avaliacao_supervisor[$codigo] ?? null;
+                        @endphp
+                        <div class="flex items-center justify-between gap-3 p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                            <span class="text-xs font-medium text-slate-800 dark:text-slate-200">
+                                <strong class="text-slate-500 dark:text-slate-400">{{ $codigo }}</strong> - {{ $titulo }}
+                            </span>
+                            @if($valorAtual)
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg font-black text-xs
+                                    {{ $valorAtual === 'A' ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300' :
+                                       ($valorAtual === 'B' ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300' :
+                                       ($valorAtual === 'R' ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300' :
+                                       ($valorAtual === 'D' ? 'bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300' :
+                                        'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'))) }}">
+                                    {{ $valorAtual }}
+                                </span>
+                            @else
+                                <span class="text-xs text-slate-400">—</span>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
+        {{-- Painel 2: Avaliação do Orientador (Conceito do Relatório e Parecer) --}}
+        <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 p-5 bg-slate-50/50 dark:bg-slate-800/30">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-700">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-indigo-600 text-[20px]">psychology</span>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">
+                            Avaliação e Parecer do Professor Orientador
+                        </h3>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Julgamento do relatório do estágio, análise da ficha de frequência e conceito final emitido pelo docente.
+                    </p>
+                </div>
+                @if($estagio->avaliacao_orientador_em)
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60">
+                        Avaliado em {{ $estagio->avaliacao_orientador_em->format('d/m/Y H:i') }}
+                    </span>
+                @else
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/60">
+                        Aguardando avaliação
+                    </span>
+                @endif
+            </div>
+
+            @if($papel === 'orientador')
+                {{-- Formulário exclusivo para o Professor Orientador --}}
+                <form method="POST" action="{{ route('estagios.avaliacao.orientador', $estagio) }}" class="space-y-4">
+                    @csrf
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                Conceito da Avaliação do Relatório
+                            </label>
+                            <select name="nota" required class="w-full text-xs font-bold rounded-lg border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2 px-3 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Selecione o conceito</option>
+                                <option value="A" {{ $estagio->avaliacao_orientador_nota === 'A' ? 'selected' : '' }}>A - Excelente</option>
+                                <option value="B" {{ $estagio->avaliacao_orientador_nota === 'B' ? 'selected' : '' }}>B - Bom</option>
+                                <option value="C" {{ $estagio->avaliacao_orientador_nota === 'C' ? 'selected' : '' }}>C - Regular / Satisfatório</option>
+                                <option value="D" {{ $estagio->avaliacao_orientador_nota === 'D' ? 'selected' : '' }}>D - Aceitável</option>
+                                <option value="E" {{ $estagio->avaliacao_orientador_nota === 'E' ? 'selected' : '' }}>E - Insuficiente</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                Parecer / Observações do Orientador
+                            </label>
+                            <textarea name="parecer" rows="3" maxlength="1000" placeholder="Insira o parecer sobre o desempenho do estágio, relatório e cumprimento das metas..."
+                                      class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2 px-3 focus:ring-blue-500 focus:border-blue-500">{{ $estagio->avaliacao_orientador_parecer }}</textarea>
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+                            <span class="material-symbols-outlined text-[16px]">verified</span>
+                            Salvar Avaliação do Orientador
+                        </button>
+                    </div>
+                </form>
+            @else
+                {{-- Visualização para Aluno e Supervisor --}}
+                <div class="bg-white dark:bg-slate-900 rounded-lg p-4 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                    <div class="flex items-center gap-4">
+                        <div>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">Conceito do Relatório:</span>
+                            @if($estagio->avaliacao_orientador_nota)
+                                <span class="inline-flex items-center justify-center px-3 py-1 rounded-lg font-black text-sm bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
+                                    Conceito {{ $estagio->avaliacao_orientador_nota }}
+                                </span>
+                            @else
+                                <span class="text-xs text-slate-400 italic">Pendente</span>
+                            @endif
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">Professor Orientador:</span>
+                            <span class="text-xs font-bold text-slate-800 dark:text-slate-200">
+                                {{ $estagio->orientador->usuario->Nome }} {{ $estagio->orientador->siape ? '(SIAPE ' . $estagio->orientador->siape . ')' : '' }}
+                            </span>
+                        </div>
+                    </div>
+                    @if($estagio->avaliacao_orientador_parecer)
+                        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <span class="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Parecer do Orientador:</span>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed italic">
+                                "{{ $estagio->avaliacao_orientador_parecer }}"
+                            </p>
+                        </div>
+                    @endif
+                </div>
+            @endif
         </div>
     </section>
 
@@ -439,7 +685,7 @@
                 <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-[20px]">fact_check</span>
                 Registros de Frequência do Aluno
             </h2>
-            <span class="text-xs font-medium text-slate-500">{{ $estagio->presencas->count() }} lançamento(s)</span>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">{{ $estagio->presencas->count() }} lançamento(s)</span>
         </div>
 
         @if($estagio->presencas->isEmpty())
@@ -466,7 +712,7 @@
                             <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
                                 <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">{{ $presenca->data->format('d/m/Y') }}</td>
                                 <td class="px-5 py-3.5 font-mono text-xs text-slate-700 dark:text-slate-300">{{ $presenca->horas_formatadas ?? '—' }}</td>
-                                <td class="px-5 py-3.5 text-xs text-slate-500 capitalize">{{ $presenca->modo }}</td>
+                                <td class="px-5 py-3.5 text-xs text-slate-500 dark:text-slate-400 capitalize">{{ $presenca->modo }}</td>
                                 <td class="px-5 py-3.5">
                                     <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold
                                         {{ $presenca->status === 'aprovada'
@@ -504,7 +750,7 @@
                                                 </form>
                                             </div>
                                         @else
-                                            <span class="text-xs text-slate-400">Avaliado</span>
+                                            <span class="text-xs text-slate-400 dark:text-slate-500">Avaliado</span>
                                         @endif
                                     </td>
                                 @endif

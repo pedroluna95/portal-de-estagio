@@ -524,4 +524,99 @@ class FichaFrequenciaTest extends TestCase
             ->get(route('estagios.download.relatorio', $estagio));
         $resOrientador->assertOk();
     }
+
+    public function test_supervisor_salva_avaliacao_conceitual_e_orientador_salva_parecer(): void
+    {
+        $dados = $this->criarCenarioEstagio();
+        $estagio = $dados['estagio'];
+
+        $criterios = [
+            '01' => 'A',
+            '02' => 'B',
+            '03' => 'A',
+            '04' => 'A',
+            '05' => 'B',
+            '06' => 'A',
+            '07' => 'A',
+            '08' => 'B',
+            '09' => 'A',
+            '10' => 'A',
+            '11' => 'A',
+            '12' => 'B',
+            '13' => 'A',
+            '14' => 'A',
+            '15' => 'B',
+            '16' => 'A',
+            '17' => 'A',
+            '18' => 'B',
+        ];
+
+        // Aluno tenta salvar avaliação do supervisor -> 403
+        $this->withSession(['usuario_id' => $dados['userAluno']->user_ID])
+            ->post(route('estagios.avaliacao.supervisor', $estagio), [
+                'criterios' => $criterios,
+            ])->assertForbidden();
+
+        // Supervisor salva avaliação dos 18 critérios com sucesso
+        $this->withSession(['usuario_id' => $dados['userSupervisor']->user_ID])
+            ->post(route('estagios.avaliacao.supervisor', $estagio), [
+                'criterios' => $criterios,
+            ])->assertRedirect(route('estagios.show', $estagio))
+            ->assertSessionHas('success');
+
+        $estagio->refresh();
+        $this->assertNotNull($estagio->avaliacao_supervisor);
+        $this->assertEquals('A', $estagio->avaliacao_supervisor['01']);
+        $this->assertEquals('B', $estagio->avaliacao_supervisor['02']);
+        $this->assertNotNull($estagio->avaliacao_supervisor_em);
+
+        // Supervisor tenta salvar avaliação do orientador -> 403
+        $this->withSession(['usuario_id' => $dados['userSupervisor']->user_ID])
+            ->post(route('estagios.avaliacao.orientador', $estagio), [
+                'nota' => 'A',
+                'parecer' => 'Excelente trabalho.',
+            ])->assertForbidden();
+
+        // Orientador salva avaliação com nota e parecer
+        $this->withSession(['usuario_id' => $dados['userOrientador']->user_ID])
+            ->post(route('estagios.avaliacao.orientador', $estagio), [
+                'nota' => 'A',
+                'parecer' => 'Estagiário cumpriu com louvor todos os objetivos.',
+            ])->assertRedirect(route('estagios.show', $estagio))
+            ->assertSessionHas('success');
+
+        $estagio->refresh();
+        $this->assertEquals('A', $estagio->avaliacao_orientador_nota);
+        $this->assertEquals('Estagiário cumpriu com louvor todos os objetivos.', $estagio->avaliacao_orientador_parecer);
+        $this->assertNotNull($estagio->avaliacao_orientador_em);
+
+        // Verifica se a planilha da ficha preenchida inclui os critérios e notas
+        $service = app(\App\Services\FichaFrequenciaService::class);
+        $spreadsheet = $service->preencherFicha($estagio);
+        $sheet = $spreadsheet->getActiveSheet();
+
+        // E25 é o critério 01 (Assiduidade)
+        $this->assertEquals('A', $sheet->getCell('E25')->getValue());
+        // S25 é o critério 07 (Iniciativa)
+        $this->assertEquals('A', $sheet->getCell('S25')->getValue());
+        // AD25 é o critério 13 (Desembaraço)
+        $this->assertEquals('A', $sheet->getCell('AD25')->getValue());
+        // X41 é o conceito do Orientador
+        $this->assertEquals('A', $sheet->getCell('X41')->getValue());
+
+        // A página estagios.show exibe os dados para ambos
+        $viewSupervisor = $this->withSession(['usuario_id' => $dados['userSupervisor']->user_ID])
+            ->get(route('estagios.show', $estagio));
+        $viewSupervisor->assertOk();
+        $viewSupervisor->assertSee('Avaliação Conceitual do Estagiário');
+        $viewSupervisor->assertSee('Total de Presenças (C)');
+        $viewSupervisor->assertSee('Carga Horária Total');
+
+        $viewOrientador = $this->withSession(['usuario_id' => $dados['userOrientador']->user_ID])
+            ->get(route('estagios.show', $estagio));
+        $viewOrientador->assertOk();
+        $viewOrientador->assertSee('Avaliação e Parecer do Professor Orientador');
+        $viewOrientador->assertSee('Total de Presenças (C)');
+        $viewOrientador->assertSee('Carga Horária Total');
+    }
 }

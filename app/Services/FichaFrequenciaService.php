@@ -162,7 +162,61 @@ class FichaFrequenciaService
         // 5. Preenchimento do Calendário de Frequência
         $this->preencherCalendario($sheet, $estagio, $anoFiltro, $horasDiariasNum);
 
+        // 6. Preenchimento das Avaliações (Supervisor e Orientador) se existirem
+        $this->preencherAvaliacoes($sheet, $estagio);
+
         return $spreadsheet;
+    }
+
+    /**
+     * Preenche as notas e avaliações conceituais na ficha caso existam.
+     */
+    protected function preencherAvaliacoes($sheet, Estagio $estagio): void
+    {
+        // Critérios de 1 a 18 do Supervisor
+        $celulasSupervisor = [
+            '01' => 'E25',
+            '02' => 'E26',
+            '03' => 'E27',
+            '04' => 'E28',
+            '05' => 'E29',
+            '06' => 'E30',
+            '07' => 'S25',
+            '08' => 'S26',
+            '09' => 'S27',
+            '10' => 'S28',
+            '11' => 'S29',
+            '12' => 'S30',
+            '13' => 'AD25',
+            '14' => 'AD26',
+            '15' => 'AD27',
+            '16' => 'AD28',
+            '17' => 'AD29',
+            '18' => 'AD30',
+        ];
+
+        if (is_array($estagio->avaliacao_supervisor)) {
+            foreach ($celulasSupervisor as $codigo => $celula) {
+                if (! empty($estagio->avaliacao_supervisor[$codigo])) {
+                    $sheet->setCellValue($celula, strtoupper(trim($estagio->avaliacao_supervisor[$codigo])));
+                    $sheet->getStyle($celula)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                }
+            }
+
+            if ($estagio->avaliacao_supervisor_em) {
+                $sheet->setCellValue('D31', $estagio->avaliacao_supervisor_em->format('d/m/Y'));
+            }
+        }
+
+        // Avaliação do Professor Orientador
+        if (! empty($estagio->avaliacao_orientador_nota)) {
+            $sheet->setCellValue('X41', strtoupper(trim($estagio->avaliacao_orientador_nota)));
+            $sheet->getStyle('X41')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        }
+
+        if ($estagio->relatorio_estagio_em) {
+            $sheet->setCellValue('I40', $estagio->relatorio_estagio_em->format('d/m/Y'));
+        }
     }
 
     /**

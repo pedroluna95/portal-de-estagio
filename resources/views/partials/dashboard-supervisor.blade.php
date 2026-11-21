@@ -87,7 +87,7 @@
                                 <td class="px-5 py-3.5">
                                     @php $pendentesCount = $estagio->presencas->where('status', 'pendente')->count(); @endphp
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold
-                                        {{ $pendentesCount > 0 ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60' : 'bg-slate-100 dark:bg-slate-800 text-slate-500' }}">
+                                        {{ $pendentesCount > 0 ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400' }}">
                                         @if($pendentesCount > 0)
                                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                                         @endif

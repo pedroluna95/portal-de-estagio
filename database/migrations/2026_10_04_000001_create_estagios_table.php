@@ -21,6 +21,11 @@ return new class extends Migration
             $table->timestamp('ficha_assinada_em')->nullable();
             $table->string('relatorio_estagio_path', 255)->nullable();
             $table->timestamp('relatorio_estagio_em')->nullable();
+            $table->json('avaliacao_supervisor')->nullable();
+            $table->timestamp('avaliacao_supervisor_em')->nullable();
+            $table->string('avaliacao_orientador_nota', 5)->nullable();
+            $table->text('avaliacao_orientador_parecer')->nullable();
+            $table->timestamp('avaliacao_orientador_em')->nullable();
             $table->timestamps();
 
             $table->foreign('aluno_id')

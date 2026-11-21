@@ -177,7 +177,7 @@
 
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-5">
                     <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Meta</span>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Meta</span>
                         <p class="text-xl font-bold text-slate-900 dark:text-slate-100 mt-1">{{ $metricas['meta_horas'] }}h</p>
                     </div>
                     <div class="p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/40">
@@ -193,7 +193,7 @@
                         <p class="text-xl font-bold text-amber-700 dark:text-amber-300 mt-1">{{ $metricas['pendentes_formatadas'] }}</p>
                     </div>
                     <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Restantes</span>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Restantes</span>
                         <p class="text-xl font-bold text-slate-900 dark:text-slate-100 mt-1">{{ $metricas['restantes_formatadas'] }}</p>
                     </div>
                 </div>
@@ -240,7 +240,7 @@
                     <div class="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-2xl">
                         <div class="flex items-center justify-between mb-5">
                             <h2 id="titulo-modal-presenca" class="text-lg font-bold text-slate-900 dark:text-slate-100">Registrar frequência</h2>
-                            <button type="button" id="fechar-modal-presenca" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Fechar">
+                            <button type="button" id="fechar-modal-presenca" class="rounded-lg p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Fechar">
                                 <span class="material-symbols-outlined">close</span>
                             </button>
                         </div>

@@ -27,6 +27,11 @@ class Estagio extends Model
         'ficha_assinada_em',
         'relatorio_estagio_path',
         'relatorio_estagio_em',
+        'avaliacao_supervisor',
+        'avaliacao_supervisor_em',
+        'avaliacao_orientador_nota',
+        'avaliacao_orientador_parecer',
+        'avaliacao_orientador_em',
     ];
 
     protected function casts(): array
@@ -36,6 +41,9 @@ class Estagio extends Model
             'data_fim' => 'date',
             'ficha_assinada_em' => 'datetime',
             'relatorio_estagio_em' => 'datetime',
+            'avaliacao_supervisor' => 'array',
+            'avaliacao_supervisor_em' => 'datetime',
+            'avaliacao_orientador_em' => 'datetime',
         ];
     }
 

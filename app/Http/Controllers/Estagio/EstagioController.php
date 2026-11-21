@@ -179,6 +179,27 @@ class EstagioController extends Controller
             'supervisor.usuario',
         ]);
 
+        $criteriosFicha = [
+            '01' => 'Assiduidade',
+            '02' => 'Pontualidade',
+            '03' => 'Disciplina',
+            '04' => 'Urbanidade',
+            '05' => 'Zelo Pessoal',
+            '06' => 'Dedicação',
+            '07' => 'Iniciativa',
+            '08' => 'Criatividade',
+            '09' => 'Capacidade de Planejar',
+            '10' => 'Senso Analítico',
+            '11' => 'Capacidade de Produção',
+            '12' => 'Cumprimento das Metas',
+            '13' => 'Desembaraço',
+            '14' => 'Conhecimentos Gerais',
+            '15' => 'Conhecimentos Específicos',
+            '16' => 'Responsabilidade',
+            '17' => 'Aceitação pelo Grupo',
+            '18' => 'Capacidade de Liderança',
+        ];
+
         return view('estagios.show', [
             'estagio' => $estagio,
             'papel' => $papel,
@@ -186,6 +207,7 @@ class EstagioController extends Controller
             'metricas' => $this->estagioService->metricas($estagio),
             'estagioService' => $this->estagioService,
             'calendarData' => $this->dadosCalendario($estagio),
+            'criteriosFicha' => $criteriosFicha,
         ]);
     }
 
@@ -357,5 +379,51 @@ class EstagioController extends Controller
         }
 
         return \Illuminate\Support\Facades\Storage::disk('local')->download($estagio->relatorio_estagio_path);
+    }
+
+    public function salvarAvaliacaoSupervisor(Request $request, int $estagioId)
+    {
+        $supervisor = $this->estagioService->supervisorAtual($request);
+        $estagio = $supervisor->estagios()->whereKey($estagioId)->firstOrFail();
+
+        $dados = $request->validate([
+            'criterios' => ['required', 'array'],
+            'criterios.*' => ['nullable', 'string', 'in:A,B,R,D,E'],
+        ], [
+            'criterios.required' => 'Envie os critérios de avaliação.',
+            'criterios.*.in' => 'Os conceitos válidos são A (Excelente), B (Bom), R (Regular), D (Aceitável) ou E (Insuficiente).',
+        ]);
+
+        $estagio->update([
+            'avaliacao_supervisor' => $dados['criterios'],
+            'avaliacao_supervisor_em' => now(),
+        ]);
+
+        return redirect()->route('estagios.show', $estagio)
+            ->with('success', 'Avaliação conceitual do estagiário salva com sucesso!');
+    }
+
+    public function salvarAvaliacaoOrientador(Request $request, int $estagioId)
+    {
+        $orientador = $this->estagioService->orientadorAtual($request);
+        $estagio = $orientador->estagios()->whereKey($estagioId)->firstOrFail();
+
+        $dados = $request->validate([
+            'nota' => ['required', 'string', 'in:A,B,C,D,E'],
+            'parecer' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'nota.required' => 'Selecione o conceito final do relatório do aluno.',
+            'nota.in' => 'O conceito deve ser A, B, C, D ou E.',
+            'parecer.max' => 'O parecer deve ter no máximo 1000 caracteres.',
+        ]);
+
+        $estagio->update([
+            'avaliacao_orientador_nota' => $dados['nota'],
+            'avaliacao_orientador_parecer' => $dados['parecer'] ?? null,
+            'avaliacao_orientador_em' => now(),
+        ]);
+
+        return redirect()->route('estagios.show', $estagio)
+            ->with('success', 'Avaliação do relatório e parecer do orientador salvos com sucesso!');
     }
 }

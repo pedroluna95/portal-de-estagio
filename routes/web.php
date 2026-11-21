@@ -74,6 +74,12 @@ Route::middleware(['web', SessionAuthMiddleware::class])->group(function () {
     Route::get('/estagios/{estagioId}/download-relatorio', [EstagioController::class, 'downloadRelatorio'])
         ->whereNumber('estagioId')
         ->name('estagios.download.relatorio');
+    Route::post('/estagios/{estagioId}/avaliacao-supervisor', [EstagioController::class, 'salvarAvaliacaoSupervisor'])
+        ->whereNumber('estagioId')
+        ->name('estagios.avaliacao.supervisor');
+    Route::post('/estagios/{estagioId}/avaliacao-orientador', [EstagioController::class, 'salvarAvaliacaoOrientador'])
+        ->whereNumber('estagioId')
+        ->name('estagios.avaliacao.orientador');
     Route::post('/estagios/{estagioId}/finalizar', [EstagioController::class, 'finalizar'])
         ->whereNumber('estagioId')
         ->name('estagios.finalizar');

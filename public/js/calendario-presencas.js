@@ -72,14 +72,14 @@ document.addEventListener('DOMContentLoaded', () => {
         elemento.textContent = String(numero);
 
         const classes = {
-            presente: 'border border-green-300 bg-green-200 text-green-900 hover:bg-green-300',
-            falta: 'border border-red-300 bg-red-200 text-red-900 hover:bg-red-300',
-            recusada: 'border border-red-300 bg-red-200 text-red-900 hover:bg-red-300',
-            pendente: 'border border-amber-300 bg-amber-200 text-amber-950 hover:bg-amber-300',
-            pessoal: 'border border-blue-300 bg-blue-200 text-blue-950 hover:bg-blue-300',
-            futuro: 'border border-gray-200 bg-gray-100 text-gray-500',
-            neutro: 'bg-gray-100 text-gray-500',
-            fora: 'bg-white text-gray-300',
+            presente: 'border border-emerald-300 dark:border-emerald-800 bg-emerald-200 dark:bg-emerald-950/70 text-emerald-950 dark:text-emerald-200 hover:bg-emerald-300 dark:hover:bg-emerald-900',
+            falta: 'border border-rose-300 dark:border-rose-800 bg-rose-200 dark:bg-rose-950/70 text-rose-950 dark:text-rose-200 hover:bg-rose-300 dark:hover:bg-rose-900',
+            recusada: 'border border-rose-300 dark:border-rose-800 bg-rose-200 dark:bg-rose-950/70 text-rose-950 dark:text-rose-200 hover:bg-rose-300 dark:hover:bg-rose-900',
+            pendente: 'border border-amber-300 dark:border-amber-800 bg-amber-200 dark:bg-amber-950/70 text-amber-950 dark:text-amber-200 hover:bg-amber-300 dark:hover:bg-amber-900',
+            pessoal: 'border border-blue-300 dark:border-blue-800 bg-blue-200 dark:bg-blue-950/70 text-blue-950 dark:text-blue-200 hover:bg-blue-300 dark:hover:bg-blue-900',
+            futuro: 'border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400',
+            neutro: 'bg-slate-100 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500',
+            fora: 'bg-white dark:bg-slate-900 text-slate-300 dark:text-slate-600',
         };
         elemento.classList.add(...classes[status].split(' '));
         elemento.setAttribute('aria-label', `${numero}: ${rotulo}`);

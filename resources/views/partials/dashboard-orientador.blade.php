@@ -99,7 +99,7 @@
                                         {{ $estagio->status_efetivo }}
                                     </span>
                                 </td>
-                                <td class="px-5 py-3.5 text-xs font-medium {{ $estagio->presencas->where('status', 'pendente')->count() > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400' }}">
+                                <td class="px-5 py-3.5 text-xs font-medium {{ $estagio->presencas->where('status', 'pendente')->count() > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400 dark:text-slate-500' }}">
                                     {{ $estagio->presencas->where('status', 'pendente')->count() }} pendente(s)
                                 </td>
                                 <td class="px-5 py-3.5 text-right">
