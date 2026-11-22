@@ -1,3 +1,4 @@
+
 services:
   app:
     build: .
@@ -13,25 +14,32 @@ services:
       DB_DATABASE: projeto
       DB_USERNAME: root
       DB_PASSWORD: ""
-    command: >
-      sh -c "
+    command:
+      - sh
+      - -c
+      - |
         if [ ! -f .env ]; then
           echo '==> Arquivo .env não encontrado. Copiando de .env.example...'
           cp .env.example .env
           php artisan key:generate --ansi
         fi
+
         if [ ! -f public/build/manifest.json ]; then
           echo '==> Assets do Vite não encontrados. Compilando com npm run build...'
           npm run build
         fi
+
         echo '==> Aguardando o banco de dados estar disponível...'
-        php -r "for(\$\$i=0;\$\$i<60;\$\$i++){try{new PDO('mysql:host=db;port=3307;dbname=projeto','root','');echo 'Banco conectado!'.PHP_EOL;break;}catch(Exception \$\$e){sleep(1);}}"
+        php -r 'for($$i=0;$$i<60;$$i++){try{new PDO("mysql:host=db;port=3307;dbname=projeto","root","");echo "Banco conectado!".PHP_EOL;break;}catch(Exception $$e){sleep(1);}}'
+
         echo '==> Executando migrations...'
         php artisan migrate --force
+
         echo '==> Executando seeders...'
         php artisan db:seed --force
+
+        echo '==> Iniciando servidor Laravel...'
         exec php artisan serve --host=0.0.0.0 --port=8000
-      "
     depends_on:
       - db
 
@@ -39,7 +47,7 @@ services:
     image: mysql:8.0
     command: --port=3307
     ports:
-      - "3307:3308"
+      - "3307:3307"
     environment:
       MYSQL_DATABASE: projeto
       MYSQL_ROOT_PASSWORD: ""
