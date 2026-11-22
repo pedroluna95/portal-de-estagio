@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DataController as AdminDataController;
 use App\Http\Controllers\Admin\EmpresasController as AdminEmpresasController;
+use App\Http\Controllers\Admin\SimuladorController as AdminSimuladorController;
 use App\Http\Controllers\Admin\TablesController;
 use App\Http\Controllers\Admin\UsuariosController;
 use App\Http\Controllers\Aluno\PerfilController;
@@ -123,6 +124,24 @@ Route::prefix('admin')->middleware(AdminMiddleware::class)->group(function () {
     Route::get('api/tables', [TablesController::class, 'listTables']);
     Route::get('api/tables/{table}', [TablesController::class, 'rows']);
     Route::delete('api/dados', [AdminDataController::class, 'destroy']);
+    Route::post('api/otimizar-banco', function (\App\Services\DatabaseOptimizationService $service) {
+        $resultado = $service->verificarEOtimizar();
+        return response()->json($resultado);
+    })->name('admin.otimizar.banco');
+
+    // Simulador Multi-Papel 100% Sandbox Fictício (Admin)
+    Route::get('simulador', [AdminSimuladorController::class, 'index'])->name('admin.simulador');
+    Route::post('simulador/jornada', [AdminSimuladorController::class, 'salvarJornada'])->name('admin.simulador.salvar.jornada');
+    Route::post('simulador/presenca', [AdminSimuladorController::class, 'lancarFrequencia'])->name('admin.simulador.lancar.frequencia');
+    Route::post('simulador/lote', [AdminSimuladorController::class, 'gerarLoteFrequencia'])->name('admin.simulador.gerar.lote');
+    Route::post('simulador/presencas/{presencaId}/decidir', [AdminSimuladorController::class, 'decidirPresenca'])->name('admin.simulador.decidir.presenca');
+    Route::delete('simulador/presencas/{presencaId}', [AdminSimuladorController::class, 'excluirPresenca'])->name('admin.simulador.excluir.presenca');
+    Route::post('simulador/supervisor-avaliacao', [AdminSimuladorController::class, 'salvarAvaliacaoSupervisor'])->name('admin.simulador.avaliacao.supervisor');
+    Route::post('simulador/orientador-avaliacao', [AdminSimuladorController::class, 'salvarAvaliacaoOrientador'])->name('admin.simulador.avaliacao.orientador');
+    Route::get('simulador/exportar-ficha', [AdminSimuladorController::class, 'exportarFicha'])->name('admin.simulador.exportar.ficha');
+    Route::post('simulador/upload', [AdminSimuladorController::class, 'uploadSimulado'])->name('admin.simulador.upload');
+    Route::post('simulador/limpar-frequencias', [AdminSimuladorController::class, 'limparFrequencias'])->name('admin.simulador.limpar.frequencias');
+    Route::post('simulador/resetar', [AdminSimuladorController::class, 'resetarSimulacao'])->name('admin.simulador.resetar');
 
     // API de Usuários para CRUD dinâmico
     Route::get('api/usuarios', [UsuariosController::class, 'index']);

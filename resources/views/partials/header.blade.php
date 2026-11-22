@@ -84,11 +84,19 @@
                         @elseif(session('user_type') === 'administrador')
                             <a href="/dashboard"
                                class="relative px-3.5 py-2 rounded-lg text-sm font-semibold transition-all duration-150 flex items-center gap-1.5
-                                      {{ request()->is('dashboard*') || request()->is('admin*')
+                                      {{ (request()->is('dashboard*') || request()->is('admin*')) && !request()->is('admin/simulador*')
                                           ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 shadow-sm'
                                           : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
-                                <span class="material-symbols-outlined text-[20px] {{ request()->is('dashboard*') ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500' }}">admin_panel_settings</span>
+                                <span class="material-symbols-outlined text-[20px] {{ (request()->is('dashboard*') || request()->is('admin*')) && !request()->is('admin/simulador*') ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500' }}">admin_panel_settings</span>
                                 Painel Admin
+                            </a>
+                            <a href="/admin/simulador"
+                               class="relative px-3.5 py-2 rounded-lg text-sm font-semibold transition-all duration-150 flex items-center gap-1.5
+                                      {{ request()->is('admin/simulador*')
+                                          ? 'text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 shadow-sm'
+                                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
+                                <span class="material-symbols-outlined text-[20px] {{ request()->is('admin/simulador*') ? 'text-purple-600 dark:text-purple-400' : 'text-slate-400 dark:text-slate-500' }}">science</span>
+                                Simulador
                             </a>
                         @endif
                     @endif
@@ -209,11 +217,19 @@
                 @elseif(session('user_type') === 'administrador')
                     <a href="/dashboard"
                        class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-base font-semibold
-                              {{ request()->is('dashboard*')
+                              {{ (request()->is('dashboard*') || request()->is('admin*')) && !request()->is('admin/simulador*')
                                   ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60'
                                   : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800' }}">
                         <span class="material-symbols-outlined text-[22px] text-slate-400">admin_panel_settings</span>
                         Painel Administrativo
+                    </a>
+                    <a href="/admin/simulador"
+                       class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-base font-semibold
+                              {{ request()->is('admin/simulador*')
+                                  ? 'text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60'
+                                  : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800' }}">
+                        <span class="material-symbols-outlined text-[22px] text-purple-500">science</span>
+                        Simulador Multi-Papel
                     </a>
                 @endif
 

@@ -96,7 +96,7 @@ class FichaFrequenciaService
     /**
      * Preenche e retorna a planilha PhpSpreadsheet com os dados do estágio.
      */
-    public function preencherFicha(Estagio $estagio, ?int $anoFiltro = null): Spreadsheet
+    public function preencherFicha(Estagio $estagio, ?int $anoFiltro = null, bool $modoSimulacao = false): Spreadsheet
     {
         @ini_set('memory_limit', '512M');
 
@@ -160,7 +160,7 @@ class FichaFrequenciaService
         $sheet->setCellValue('AH44', 'Siape:   ' . ($orientadorSiape ?: '......................................................................'));
 
         // 5. Preenchimento do Calendário de Frequência
-        $this->preencherCalendario($sheet, $estagio, $anoFiltro, $horasDiariasNum);
+        $this->preencherCalendario($sheet, $estagio, $anoFiltro, $horasDiariasNum, $modoSimulacao);
 
         // 6. Preenchimento das Avaliações (Supervisor e Orientador) se existirem
         $this->preencherAvaliacoes($sheet, $estagio);
@@ -222,7 +222,7 @@ class FichaFrequenciaService
     /**
      * Preenche as linhas de meses e dias do calendário de frequência.
      */
-    protected function preencherCalendario($sheet, Estagio $estagio, ?int $anoFiltro, float $horasDiariasNum): void
+    protected function preencherCalendario($sheet, Estagio $estagio, ?int $anoFiltro, float $horasDiariasNum, bool $modoSimulacao = false): void
     {
         $inicio = $estagio->data_inicio->copy()->startOfDay();
         $fim = $estagio->data_fim->copy()->endOfDay();
@@ -287,7 +287,7 @@ class FichaFrequenciaService
 
                 // Determinar código segundo a legenda oficial:
                 // C = Compareceu | F = Faltou | X = Sábados, Domingos e Feriados | L = Licença | R = Recesso
-                $codigo = $this->determinarCodigoDia($dataAtual, $estagio, $presencasPorData);
+                $codigo = $this->determinarCodigoDia($dataAtual, $estagio, $presencasPorData, $modoSimulacao);
 
                 if ($codigo !== null && $codigo !== '') {
                     $sheet->setCellValue($coord, $codigo);
@@ -299,27 +299,12 @@ class FichaFrequenciaService
     /**
      * Determina o código ('C', 'X', 'F', 'L', 'R') para um dia específico.
      */
-    protected function determinarCodigoDia(Carbon $data, Estagio $estagio, $presencasPorData): ?string
+    protected function determinarCodigoDia(Carbon $data, Estagio $estagio, $presencasPorData, bool $modoSimulacao = false): ?string
     {
-        // 1. Fins de semana (Sábado ou Domingo) -> 'X'
-        if ($data->isWeekend()) {
-            return 'X';
-        }
-
-        // 2. Feriados nacionais ou estaduais do RJ -> 'X'
-        if ($this->isFeriado($data)) {
-            return 'X';
-        }
-
-        // 3. Dias não previstos na jornada do estágio -> 'X'
-        if ($estagio->jornada && ! $estagio->jornada->trabalhaNoDia((int) $data->dayOfWeekIso)) {
-            return 'X';
-        }
-
-        // 4. Verificação de registros na tabela de presenças
         $chaveData = $data->toDateString();
         $presencasDoDia = $presencasPorData->get($chaveData);
 
+        // Se houver registro de presença explícito para a data:
         if ($presencasDoDia && $presencasDoDia->isNotEmpty()) {
             $oficial = $presencasDoDia->firstWhere('modo', Presenca::MODO_OFICIAL) ?? $presencasDoDia->first();
 
@@ -341,6 +326,27 @@ class FichaFrequenciaService
 
             // Ponto batido mas recusado ou pendente não conta como presença aprovada -> Falta ('F')
             return 'F';
+        }
+
+        // NO MODO SIMULAÇÃO: Se o dia não tem presença explicitamente registrada, deixar em branco (null)
+        if ($modoSimulacao) {
+            return null;
+        }
+
+        // Regras padrão de produção:
+        // 1. Fins de semana (Sábado ou Domingo) -> 'X'
+        if ($data->isWeekend()) {
+            return 'X';
+        }
+
+        // 2. Feriados nacionais ou estaduais do RJ -> 'X'
+        if ($this->isFeriado($data)) {
+            return 'X';
+        }
+
+        // 3. Dias não previstos na jornada do estágio -> 'X'
+        if ($estagio->jornada && ! $estagio->jornada->trabalhaNoDia((int) $data->dayOfWeekIso)) {
+            return 'X';
         }
 
         // Dias futuros ou hoje que ainda não foram concluídos/registrados:
@@ -451,9 +457,9 @@ class FichaFrequenciaService
     /**
      * Retorna uma resposta HTTP StreamedResponse para download direto do arquivo .xlsx no navegador.
      */
-    public function downloadResponse(Estagio $estagio, ?int $anoFiltro = null): StreamedResponse
+    public function downloadResponse(Estagio $estagio, ?int $anoFiltro = null, bool $modoSimulacao = false): StreamedResponse
     {
-        $spreadsheet = $this->preencherFicha($estagio, $anoFiltro);
+        $spreadsheet = $this->preencherFicha($estagio, $anoFiltro, $modoSimulacao);
         $alunoNome = Str::slug($estagio->aluno?->nome ?? 'estagiario');
         $nomeArquivo = sprintf('Ficha_Frequencia_%s_estagio_%d.xlsx', $alunoNome, $estagio->id);
 

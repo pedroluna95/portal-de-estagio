@@ -22,9 +22,15 @@
                 Visualize os dados brutos e a integridade das tabelas autorizadas do sistema.
             </p>
         </div>
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono text-slate-600 dark:text-slate-300">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            Modo Leitura Autorizada
+        <div class="flex items-center gap-3">
+            <button id="btn-otimizar-bd" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-sm transition-all cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]">build_circle</span>
+                Verificar & Otimizar BD
+            </button>
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono text-slate-600 dark:text-slate-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Modo Leitura Autorizada
+            </div>
         </div>
     </div>
 
@@ -114,6 +120,48 @@
                 status.textContent = error.message || 'Falha ao consultar tabela.';
             }
         }));
+
+        // Botão de Otimização do Banco
+        const btnOtimizar = document.getElementById('btn-otimizar-bd');
+        if (btnOtimizar) {
+            btnOtimizar.addEventListener('click', async () => {
+                if (!confirm('Deseja executar a verificação completa de colunas, índices e manutenção (OPTIMIZE / ANALYZE) nas tabelas do banco?')) return;
+
+                btnOtimizar.disabled = true;
+                btnOtimizar.classList.add('opacity-50');
+                const textoOriginal = btnOtimizar.innerHTML;
+                btnOtimizar.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span> Otimizando...';
+                status.textContent = 'Executando verificação e desfragmentação do banco de dados...';
+
+                try {
+                    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                    const res = await fetch('/admin/api/otimizar-banco', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': token || ''
+                        }
+                    });
+                    const resultado = await res.json();
+                    if (!res.ok) throw new Error(resultado?.message || 'Falha ao otimizar banco de dados.');
+
+                    container.classList.remove('hidden');
+                    tableNameEl.textContent = 'Relatório de Otimização do Banco de Dados';
+                    tableCountEl.textContent = `${resultado.tabelas_otimizadas?.length || 0} tabelas processadas`;
+                    rawJsonEl.textContent = JSON.stringify(resultado, null, 2);
+                    status.textContent = 'Banco de dados verificado e otimizado com sucesso!';
+                    container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } catch (err) {
+                    alert('Erro ao otimizar: ' + (err.message || err));
+                    status.textContent = 'Erro ao processar otimização.';
+                } finally {
+                    btnOtimizar.disabled = false;
+                    btnOtimizar.classList.remove('opacity-50');
+                    btnOtimizar.innerHTML = textoOriginal;
+                }
+            });
+        }
     } catch (error) {
         status.textContent = error.message;
     }

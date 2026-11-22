@@ -19,6 +19,11 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
+            <a href="{{ route('admin.simulador') }}"
+               class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white px-4 py-2.5 text-sm font-semibold shadow-sm shadow-purple-500/20 transition-all hover:shadow-md">
+                <span class="material-symbols-outlined text-[20px]">science</span>
+                Simulador Multi-Papel
+            </a>
             <a href="{{ route('admin.usuarios.create') }}"
                class="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 text-sm font-semibold shadow-sm shadow-blue-500/20 transition-all hover:shadow-md">
                 <span class="material-symbols-outlined text-[20px]">person_add</span>
@@ -206,6 +211,17 @@
                         Módulos de Gestão
                     </h2>
                     <div class="space-y-2.5">
+                        <a href="{{ route('admin.simulador') }}"
+                           class="flex items-center gap-3.5 p-3 rounded-xl border border-purple-200/80 dark:border-purple-800/80 bg-purple-50/40 dark:bg-purple-950/20 hover:border-purple-400 dark:hover:border-purple-700 transition-all group">
+                            <div class="w-9 h-9 rounded-lg bg-purple-600 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-sm shadow-purple-500/30">
+                                <span class="material-symbols-outlined text-[20px]">science</span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-purple-900 dark:text-purple-200">Simulador Multi-Papel</p>
+                                <p class="text-xs text-purple-700/80 dark:text-purple-400">Teste simultâneo: Aluno, Orientador e Supervisor</p>
+                            </div>
+                        </a>
+
                         <a href="{{ route('admin.usuarios') }}"
                            class="flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-900/60 hover:bg-blue-50/50 dark:hover:bg-blue-950/20 transition-all group">
                             <div class="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
