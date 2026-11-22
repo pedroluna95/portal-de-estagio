@@ -548,9 +548,8 @@
         @endif
     </section>
 
-    {{-- Formulário de Frequência para Aluno com Estágio Ativo (com ou sem jornada) --}}
-    @if($papel === 'aluno' && $estagio->status === 'ativo')
-        @if($estagio->jornada)
+    {{-- Calendário e Modal de Frequência para Aluno com Jornada Ativa --}}
+    @if($papel === 'aluno' && $estagio->jornada && $estagio->status === 'ativo')
         <section class="grid gap-6 lg:grid-cols-3" aria-labelledby="titulo-calendario-presencas">
             <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm lg:col-span-2">
                 <div class="flex items-center justify-between mb-5">

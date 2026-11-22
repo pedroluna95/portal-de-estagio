@@ -17,6 +17,7 @@ class EmpresaController extends Controller
         $status = $request->query('status');
         $ordem  = $request->query('ordem', 'nome_asc');
         $uf     = $request->query('uf');
+        $cidade = trim((string) $request->query('cidade', ''));
 
         $query = EmpresasConveniadas::query();
 
@@ -32,6 +33,10 @@ class EmpresaController extends Controller
 
         if (! empty($uf)) {
             $query->porUf($uf);
+        }
+
+        if (! empty($cidade)) {
+            $query->porCidade($cidade);
         }
 
         if ($ordem === 'nome_desc') {
@@ -58,14 +63,28 @@ class EmpresaController extends Controller
             ->orderBy('uf')
             ->pluck('uf');
 
+        // Cidades disponíveis para filtro (se houver UF selecionada, pode filtrar por ela ou listar todas com empresas)
+        $cidadesQuery = EmpresasConveniadas::whereNotNull('municipio')
+            ->where('municipio', '!=', '');
+
+        if (! empty($uf)) {
+            $cidadesQuery->where('uf', strtoupper(trim($uf)));
+        }
+
+        $cidadesDisponiveis = $cidadesQuery->distinct()
+            ->orderBy('municipio')
+            ->pluck('municipio');
+
         return view('empresas.index', [
-            'empresas'       => $empresas,
-            'stats'          => $stats,
-            'busca'          => $busca,
-            'status'         => $status,
-            'ordem'          => $ordem,
-            'uf'             => $uf,
-            'ufsDisponiveis' => $ufsDisponiveis,
+            'empresas'           => $empresas,
+            'stats'              => $stats,
+            'busca'              => $busca,
+            'status'             => $status,
+            'ordem'              => $ordem,
+            'uf'                 => $uf,
+            'cidade'             => $cidade,
+            'ufsDisponiveis'     => $ufsDisponiveis,
+            'cidadesDisponiveis' => $cidadesDisponiveis,
         ]);
     }
 }

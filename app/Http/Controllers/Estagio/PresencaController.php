@@ -27,12 +27,6 @@ class PresencaController extends Controller
             ]);
         }
 
-        if (! $estagio->jornada) {
-            throw ValidationException::withMessages([
-                'jornada' => 'Aguarde o supervisor definir a jornada antes de registrar uma frequência.',
-            ]);
-        }
-
         $dados = $request->validate([
             'modo' => ['required', 'in:oficial,pessoal'],
             'tipo' => ['nullable', 'string', 'in:comparecimento,falta,licenca,feriado,C,F,L,X'],
@@ -67,6 +61,12 @@ class PresencaController extends Controller
             'X', 'feriado' => Presenca::TIPO_FERIADO,
             default => Presenca::TIPO_COMPARECIMENTO,
         };
+
+        if ($tipoNormalizado === Presenca::TIPO_COMPARECIMENTO && ! $estagio->jornada) {
+            throw ValidationException::withMessages([
+                'jornada' => 'Aguarde o supervisor definir a jornada antes de registrar um comparecimento (presença). Faltas, licenças e feriados podem ser registrados normalmente.',
+            ]);
+        }
 
         // No pedido de licença é obrigatório informar o motivo
         if ($tipoNormalizado === Presenca::TIPO_LICENCA) {

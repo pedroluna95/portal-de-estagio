@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('presencas', function (Blueprint $table) {
-            $table->string('tipo', 20)->default('comparecimento')->after('modo');
-        });
+        if (! Schema::hasColumn('presencas', 'tipo')) {
+            Schema::table('presencas', function (Blueprint $table) {
+                $table->string('tipo', 20)->default('comparecimento')->after('modo');
+            });
+        }
     }
 
     /**
@@ -21,8 +23,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('presencas', function (Blueprint $table) {
-            $table->dropColumn('tipo');
-        });
+        if (Schema::hasColumn('presencas', 'tipo')) {
+            Schema::table('presencas', function (Blueprint $table) {
+                $table->dropColumn('tipo');
+            });
+        }
     }
 };

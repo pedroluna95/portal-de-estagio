@@ -24,6 +24,12 @@ services:
           echo '==> Assets do Vite não encontrados. Compilando com npm run build...'
           npm run build
         fi
+        echo '==> Aguardando o banco de dados estar disponível...'
+        php -r \"for(\\\$i=0;\\\$i<60;\\\$i++){try{new PDO('mysql:host=db;port=3307;dbname=projeto','root','');echo 'Banco conectado!'.PHP_EOL;break;}catch(Exception \\\$e){sleep(1);}}\"
+        echo '==> Executando migrations...'
+        php artisan migrate --force
+        echo '==> Executando seeders...'
+        php artisan db:seed --force
         exec php artisan serve --host=0.0.0.0 --port=8000
       "
     depends_on:

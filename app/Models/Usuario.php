@@ -82,8 +82,8 @@ class Usuario extends Model
     public function getAtivoBadgeClassAttribute(): string
     {
         return ($this->ativo ?? true)
-            ? 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300'
-            : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400';
+            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60'
+            : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-slate-700';
     }
 
     public function setCpfAttribute($value): void

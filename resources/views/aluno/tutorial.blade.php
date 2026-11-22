@@ -1,45 +1,44 @@
 @extends('layouts.app')
 
 @section('content')
-<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" id="tutorial-app">
-    {{-- Hero com Gradiente e Barra de Progresso --}}
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10" id="tutorial-app">
+    {{-- Hero com Gradiente --}}
     <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white p-6 sm:p-10 shadow-xl shadow-blue-500/10">
         <div class="relative z-10 max-w-3xl">
             <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-semibold text-blue-100 mb-4">
                 <span class="material-symbols-outlined text-[16px]">school</span>
-                Guia Oficial e Interativo — Portal de Estágio NEXO
+                Guia Oficial Completo — Portal de Estágio NEXO
             </div>
             <h1 class="text-3xl sm:text-4xl font-black tracking-tight mb-3">Trilha Completa do Estágio</h1>
             <p class="text-blue-100 text-base sm:text-lg leading-relaxed">
-                7 etapas para você completar e formalizar, cumprir e concluir seu estágio com tranquilidade e acompanhamento de progresso.
+                7 etapas para você completar e formalizar, cumprir e concluir seu estágio com tranquilidade e conformidade.
             </p>
 
-            {{-- Painel de Progresso Geral --}}
-            <div class="mt-6 p-4 sm:p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-semibold">
-                    <span class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-[20px] text-emerald-300">task_alt</span>
-                        <span id="progresso-texto">Carregando progresso...</span>
-                    </span>
-                    <span id="progresso-porcentagem" class="px-2.5 py-0.5 bg-white/20 rounded-lg text-xs font-bold font-mono">0%</span>
-                </div>
-
-                {{-- Barra visual de progresso --}}
-                <div class="w-full bg-black/20 rounded-full h-3 p-0.5 overflow-hidden">
-                    <div id="progresso-barra" class="bg-gradient-to-r from-emerald-400 to-teal-300 h-full rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
-                </div>
-
-                {{-- Stepper das 7 Etapas Clicáveis no Topo --}}
-                <div class="flex items-center justify-between gap-1 pt-1 overflow-x-auto pb-1 sm:pb-0">
-                    @for ($i = 1; $i <= 7; $i++)
-                        <button type="button"
-                                onclick="abrirEtapa({{ $i }})"
-                                id="stepper-dot-{{ $i }}"
-                                title="Etapa {{ $i }}"
-                                class="stepper-dot flex items-center justify-center w-8 h-8 rounded-xl text-xs font-bold transition-all shrink-0 border border-white/30 bg-white/10 text-white hover:bg-white/25 hover:scale-105">
-                            {{ $i }}
-                        </button>
-                    @endfor
+            {{-- Links Rápidos de Navegação Interna --}}
+            <div class="mt-6 pt-5 border-t border-white/20">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-200 block mb-2">Acesso Rápido às Etapas:</span>
+                <div class="flex flex-wrap gap-2">
+                    <a href="#etapa-1" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/25 border border-white/20 text-xs font-semibold text-white transition-all flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-full bg-blue-500 text-[10px] font-bold flex items-center justify-center">1</span> Conceito
+                    </a>
+                    <a href="#etapa-2" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/25 border border-white/20 text-xs font-semibold text-white transition-all flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-full bg-purple-500 text-[10px] font-bold flex items-center justify-center">2</span> Tipos
+                    </a>
+                    <a href="#etapa-3" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/25 border border-white/20 text-xs font-semibold text-white transition-all flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-full bg-amber-500 text-[10px] font-bold flex items-center justify-center">3</span> Carga Horária
+                    </a>
+                    <a href="#etapa-4" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/25 border border-white/20 text-xs font-semibold text-white transition-all flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-full bg-emerald-500 text-[10px] font-bold flex items-center justify-center">4</span> Convênios
+                    </a>
+                    <a href="#etapa-5" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/25 border border-white/20 text-xs font-semibold text-white transition-all flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-full bg-indigo-500 text-[10px] font-bold flex items-center justify-center">5</span> Documentação
+                    </a>
+                    <a href="#etapa-6" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/25 border border-white/20 text-xs font-semibold text-white transition-all flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-full bg-cyan-500 text-[10px] font-bold flex items-center justify-center">6</span> Frequência
+                    </a>
+                    <a href="#etapa-7" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/25 border border-white/20 text-xs font-semibold text-white transition-all flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-full bg-emerald-600 text-[10px] font-bold flex items-center justify-center">7</span> Conclusão
+                    </a>
                 </div>
             </div>
         </div>
@@ -48,314 +47,10 @@
     </div>
 
     {{-- ========================================================================= --}}
-    {{-- SEÇÃO 1: VISÃO GERAL (CARDS CLICÁVEIS)                                     --}}
+    {{-- TRILHA CONTÍNUA: AS 7 ETAPAS APRESENTADAS SEQUENCIALMENTE                --}}
     {{-- ========================================================================= --}}
-    <div id="secao-visao-geral" class="space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
-            <div>
-                <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                    <span class="material-symbols-outlined text-blue-600 dark:text-blue-400">route</span>
-                    Etapas da Trilha
-                </h2>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                    Clique em qualquer etapa abaixo para ler as orientações detalhadas e marcar seu progresso.
-                </p>
-            </div>
-            <div class="flex items-center gap-2 text-xs">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Concluída
-                </span>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">
-                    <span class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600"></span> Pendente
-                </span>
-            </div>
-        </div>
-
-        {{-- Grid das 7 Etapas Clicáveis --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {{-- Card Etapa 1 --}}
-            <div onclick="abrirEtapa(1)"
-                 id="card-etapa-1"
-                 role="button"
-                 tabindex="0"
-                 onkeydown="if(event.key === 'Enter') abrirEtapa(1)"
-                 class="etapa-card group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm hover:shadow-md hover:border-blue-500 dark:hover:border-blue-500/60 transition-all duration-200 cursor-pointer">
-                <div>
-                    <div class="flex items-start justify-between gap-3 mb-4">
-                        <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                            <span class="material-symbols-outlined text-[26px]">lightbulb</span>
-                        </div>
-                        <span id="badge-status-1" class="badge-status inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                            <span class="material-symbols-outlined text-[14px]">schedule</span> Pendente
-                        </span>
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1 block">Etapa 01</span>
-                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors mb-2">
-                        Conceito de Estágio
-                    </h3>
-                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                        Ato educativo escolar supervisionado regulamentado pela Lei nº 11.788/2008 que prepara o estudante para a vivência profissional real.
-                    </p>
-                </div>
-                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-semibold text-blue-600 dark:text-blue-400">
-                    <span class="flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                        Explorar detalhes da etapa <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </span>
-                    <span class="text-[11px] text-slate-400">Clique para abrir</span>
-                </div>
-            </div>
-
-            {{-- Card Etapa 2 --}}
-            <div onclick="abrirEtapa(2)"
-                 id="card-etapa-2"
-                 role="button"
-                 tabindex="0"
-                 onkeydown="if(event.key === 'Enter') abrirEtapa(2)"
-                 class="etapa-card group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm hover:shadow-md hover:border-purple-500 dark:hover:border-purple-500/60 transition-all duration-200 cursor-pointer">
-                <div>
-                    <div class="flex items-start justify-between gap-3 mb-4">
-                        <div class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                            <span class="material-symbols-outlined text-[26px]">category</span>
-                        </div>
-                        <span id="badge-status-2" class="badge-status inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                            <span class="material-symbols-outlined text-[14px]">schedule</span> Pendente
-                        </span>
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 mb-1 block">Etapa 02</span>
-                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors mb-2">
-                        Tipos de Estágio
-                    </h3>
-                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                        Entenda as diferenças entre estágio obrigatório e não obrigatório, além das modalidades de estágio interno e externo.
-                    </p>
-                </div>
-                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-semibold text-purple-600 dark:text-purple-400">
-                    <span class="flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                        Explorar detalhes da etapa <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </span>
-                    <span class="text-[11px] text-slate-400">Clique para abrir</span>
-                </div>
-            </div>
-
-            {{-- Card Etapa 3 --}}
-            <div onclick="abrirEtapa(3)"
-                 id="card-etapa-3"
-                 role="button"
-                 tabindex="0"
-                 onkeydown="if(event.key === 'Enter') abrirEtapa(3)"
-                 class="etapa-card group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm hover:shadow-md hover:border-amber-500 dark:hover:border-amber-500/60 transition-all duration-200 cursor-pointer">
-                <div>
-                    <div class="flex items-start justify-between gap-3 mb-4">
-                        <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                            <span class="material-symbols-outlined text-[26px]">table_chart</span>
-                        </div>
-                        <span id="badge-status-3" class="badge-status inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                            <span class="material-symbols-outlined text-[14px]">schedule</span> Pendente
-                        </span>
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1 block">Etapa 03</span>
-                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors mb-2">
-                        Carga Horária e Equivalências
-                    </h3>
-                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                        Tabela completa com 23 atividades reconhecidas para composição da prática profissional em 4 cursos técnicos.
-                    </p>
-                </div>
-                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-semibold text-amber-600 dark:text-amber-400">
-                    <span class="flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                        Consultar tabela de cursos <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </span>
-                    <span class="text-[11px] text-slate-400">Clique para abrir</span>
-                </div>
-            </div>
-
-            {{-- Card Etapa 4 --}}
-            <div onclick="abrirEtapa(4)"
-                 id="card-etapa-4"
-                 role="button"
-                 tabindex="0"
-                 onkeydown="if(event.key === 'Enter') abrirEtapa(4)"
-                 class="etapa-card group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm hover:shadow-md hover:border-emerald-500 dark:hover:border-emerald-500/60 transition-all duration-200 cursor-pointer">
-                <div>
-                    <div class="flex items-start justify-between gap-3 mb-4">
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                            <span class="material-symbols-outlined text-[26px]">domain</span>
-                        </div>
-                        <span id="badge-status-4" class="badge-status inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                            <span class="material-symbols-outlined text-[14px]">schedule</span> Pendente
-                        </span>
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1 block">Etapa 04</span>
-                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors mb-2">
-                        Empresas Parceiras e Convênios
-                    </h3>
-                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                        Passo a passo detalhado para consultar empresas conveniadas e formalizar novos convênios junto à DIEMP.
-                    </p>
-                </div>
-                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                    <span class="flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                        Ver passo a passo de convênio <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </span>
-                    <span class="text-[11px] text-slate-400">Clique para abrir</span>
-                </div>
-            </div>
-
-            {{-- Card Etapa 5 --}}
-            <div onclick="abrirEtapa(5)"
-                 id="card-etapa-5"
-                 role="button"
-                 tabindex="0"
-                 onkeydown="if(event.key === 'Enter') abrirEtapa(5)"
-                 class="etapa-card group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm hover:shadow-md hover:border-indigo-500 dark:hover:border-indigo-500/60 transition-all duration-200 cursor-pointer">
-                <div>
-                    <div class="flex items-start justify-between gap-3 mb-4">
-                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                            <span class="material-symbols-outlined text-[26px]">description</span>
-                        </div>
-                        <span id="badge-status-5" class="badge-status inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                            <span class="material-symbols-outlined text-[14px]">schedule</span> Pendente
-                        </span>
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1 block">Etapa 05</span>
-                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors mb-2">
-                        Documentação Inicial Necessária
-                    </h3>
-                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                        Orientações essenciais sobre o Termo de Compromisso de Estágio (TCE) e o Plano de Atividades antes do início prático.
-                    </p>
-                </div>
-                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                    <span class="flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                        Ver documentos exigidos <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </span>
-                    <span class="text-[11px] text-slate-400">Clique para abrir</span>
-                </div>
-            </div>
-
-            {{-- Card Etapa 6 --}}
-            <div onclick="abrirEtapa(6)"
-                 id="card-etapa-6"
-                 role="button"
-                 tabindex="0"
-                 onkeydown="if(event.key === 'Enter') abrirEtapa(6)"
-                 class="etapa-card group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm hover:shadow-md hover:border-cyan-500 dark:hover:border-cyan-500/60 transition-all duration-200 cursor-pointer">
-                <div>
-                    <div class="flex items-start justify-between gap-3 mb-4">
-                        <div class="w-12 h-12 rounded-2xl bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                            <span class="material-symbols-outlined text-[26px]">calendar_month</span>
-                        </div>
-                        <span id="badge-status-6" class="badge-status inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                            <span class="material-symbols-outlined text-[14px]">schedule</span> Pendente
-                        </span>
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-1 block">Etapa 06</span>
-                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors mb-2">
-                        Controle e Lançamento de Presenças
-                    </h3>
-                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                        Como registrar sua frequência diária com os códigos padronizados (C, F, L, X) e validar horas trabalhadas.
-                    </p>
-                </div>
-                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-semibold text-cyan-600 dark:text-cyan-400">
-                    <span class="flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                        Ver legenda dos códigos <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </span>
-                    <span class="text-[11px] text-slate-400">Clique para abrir</span>
-                </div>
-            </div>
-
-            {{-- Card Etapa 7 --}}
-            <div onclick="abrirEtapa(7)"
-                 id="card-etapa-7"
-                 role="button"
-                 tabindex="0"
-                 onkeydown="if(event.key === 'Enter') abrirEtapa(7)"
-                 class="etapa-card group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm hover:shadow-md hover:border-emerald-500 dark:hover:border-emerald-500/60 transition-all duration-200 cursor-pointer md:col-span-2 lg:col-span-3">
-                <div>
-                    <div class="flex items-start justify-between gap-3 mb-4">
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                            <span class="material-symbols-outlined text-[26px]">task_alt</span>
-                        </div>
-                        <span id="badge-status-7" class="badge-status inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                            <span class="material-symbols-outlined text-[14px]">schedule</span> Pendente
-                        </span>
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1 block">Etapa 07</span>
-                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors mb-2">
-                        Conclusão e Relatório Final
-                    </h3>
-                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-4xl">
-                        Apresentação dos relatórios finais, comprovantes de carga horária, assinaturas do orientador/supervisor e downloads dos modelos oficiais (.xlsx e .docx).
-                    </p>
-                </div>
-                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                    <span class="flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                        Ver orientações finais e modelos de download <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </span>
-                    <span class="text-[11px] text-slate-400">Clique para abrir</span>
-                </div>
-            </div>
-        </div>
-
-        {{-- Banner de Ação Final --}}
-        <div class="rounded-3xl bg-slate-900 text-white p-8 sm:p-10 text-center relative overflow-hidden shadow-lg mt-8">
-            <div class="relative z-10 max-w-2xl mx-auto">
-                <h3 class="text-2xl sm:text-3xl font-black mb-3">Tudo pronto para dar o próximo passo?</h3>
-                <p class="text-slate-300 text-sm sm:text-base mb-6">
-                    Consulte as empresas conveniadas para encontrar oportunidades ou acesse seu painel para acompanhar seus registros de estágio.
-                </p>
-                <div class="flex flex-wrap justify-center gap-3">
-                    <a href="/empresas" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
-                        Ver Empresas Conveniadas
-                    </a>
-                    <a href="/dashboard" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition-colors">
-                        Acessar Minha Dashboard
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- ========================================================================= --}}
-    {{-- SEÇÃO 2: VISÃO DETALHADA DA ETAPA SELECIONADA                             --}}
-    {{-- ========================================================================= --}}
-    <div id="secao-detalhe-etapa" class="hidden space-y-6">
-        {{-- Barra de Navegação Superior da Etapa --}}
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-            <button type="button"
-                    onclick="voltarVisaoGeral()"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-colors shrink-0">
-                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-                Voltar à Visão Geral
-            </button>
-
-            {{-- Stepper Rápido --}}
-            <div class="flex items-center gap-1.5 overflow-x-auto py-1">
-                @for ($i = 1; $i <= 7; $i++)
-                    <button type="button"
-                            onclick="abrirEtapa({{ $i }})"
-                            id="nav-pill-{{ $i }}"
-                            class="nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
-                        Etapa {{ $i }}
-                    </button>
-                @endfor
-            </div>
-
-            {{-- Botão Principal de Conclusão da Etapa --}}
-            <button type="button"
-                    id="btn-concluir-topo"
-                    onclick="toggleConclusaoEtapaAtual()"
-                    class="btn-toggle-conclusao inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm shrink-0">
-                <span class="material-symbols-outlined text-[18px]">check_circle</span>
-                <span class="btn-texto">Marcar como concluída</span>
-            </button>
-        </div>
-
-        {{-- ================================================================= --}}
-        {{-- CONTEÚDO DETALHADO — ETAPA 1                                      --}}
-        {{-- ================================================================= --}}
-        <div id="conteudo-etapa-1" class="conteudo-etapa hidden space-y-6">
+    <div class="space-y-12">
+        <div id="etapa-1" class="conteudo-etapa space-y-6 pt-2">
             <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
                     <div class="flex items-center gap-4">
@@ -367,7 +62,7 @@
                             <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100">Conceito de Estágio</h2>
                         </div>
                     </div>
-                    <div id="detalhe-status-1" class="detalhe-badge-status self-start sm:self-auto"></div>
+                    
                 </div>
 
                 {{-- Texto Resumido --}}
@@ -448,7 +143,7 @@
         {{-- ================================================================= --}}
         {{-- CONTEÚDO DETALHADO — ETAPA 2                                      --}}
         {{-- ================================================================= --}}
-        <div id="conteudo-etapa-2" class="conteudo-etapa hidden space-y-6">
+        <div id="etapa-2" class="conteudo-etapa space-y-6 pt-6 border-t border-slate-200/80 dark:border-slate-800">
             <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
                     <div class="flex items-center gap-4">
@@ -460,7 +155,7 @@
                             <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100">Tipos de Estágio</h2>
                         </div>
                     </div>
-                    <div id="detalhe-status-2" class="detalhe-badge-status self-start sm:self-auto"></div>
+                    
                 </div>
 
                 {{-- Texto Resumido --}}
@@ -549,7 +244,7 @@
         {{-- ================================================================= --}}
         {{-- CONTEÚDO DETALHADO — ETAPA 3 (TABELA DOS 4 CURSOS)                --}}
         {{-- ================================================================= --}}
-        <div id="conteudo-etapa-3" class="conteudo-etapa hidden space-y-6">
+        <div id="etapa-3" class="conteudo-etapa space-y-6 pt-6 border-t border-slate-200/80 dark:border-slate-800">
             <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
                     <div class="flex items-center gap-4">
@@ -561,7 +256,7 @@
                             <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100">Carga Horária e Equivalências</h2>
                         </div>
                     </div>
-                    <div id="detalhe-status-3" class="detalhe-badge-status self-start sm:self-auto"></div>
+                    
                 </div>
 
                 {{-- Explicação Complementar --}}
@@ -667,7 +362,7 @@
         {{-- ================================================================= --}}
         {{-- CONTEÚDO DETALHADO — ETAPA 4                                      --}}
         {{-- ================================================================= --}}
-        <div id="conteudo-etapa-4" class="conteudo-etapa hidden space-y-6">
+        <div id="etapa-4" class="conteudo-etapa space-y-6 pt-6 border-t border-slate-200/80 dark:border-slate-800">
             <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
                     <div class="flex items-center gap-4">
@@ -679,7 +374,7 @@
                             <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100">Empresas Parceiras e Convênios</h2>
                         </div>
                     </div>
-                    <div id="detalhe-status-4" class="detalhe-badge-status self-start sm:self-auto"></div>
+                    
                 </div>
 
                 {{-- Texto Resumido --}}
@@ -781,7 +476,7 @@
         {{-- ================================================================= --}}
         {{-- CONTEÚDO DETALHADO — ETAPA 5                                      --}}
         {{-- ================================================================= --}}
-        <div id="conteudo-etapa-5" class="conteudo-etapa hidden space-y-6">
+        <div id="etapa-5" class="conteudo-etapa space-y-6 pt-6 border-t border-slate-200/80 dark:border-slate-800">
             <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
                     <div class="flex items-center gap-4">
@@ -793,7 +488,7 @@
                             <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100">Documentação Inicial Necessária</h2>
                         </div>
                     </div>
-                    <div id="detalhe-status-5" class="detalhe-badge-status self-start sm:self-auto"></div>
+                    
                 </div>
 
                 {{-- Texto Resumido --}}
@@ -875,7 +570,7 @@
         {{-- ================================================================= --}}
         {{-- CONTEÚDO DETALHADO — ETAPA 6                                      --}}
         {{-- ================================================================= --}}
-        <div id="conteudo-etapa-6" class="conteudo-etapa hidden space-y-6">
+        <div id="etapa-6" class="conteudo-etapa space-y-6 pt-6 border-t border-slate-200/80 dark:border-slate-800">
             <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
                     <div class="flex items-center gap-4">
@@ -887,7 +582,7 @@
                             <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100">Controle e Lançamento de Presenças</h2>
                         </div>
                     </div>
-                    <div id="detalhe-status-6" class="detalhe-badge-status self-start sm:self-auto"></div>
+                    
                 </div>
 
                 {{-- Texto Resumido --}}
@@ -984,7 +679,7 @@
         {{-- ================================================================= --}}
         {{-- CONTEÚDO DETALHADO — ETAPA 7                                      --}}
         {{-- ================================================================= --}}
-        <div id="conteudo-etapa-7" class="conteudo-etapa hidden space-y-6">
+        <div id="etapa-7" class="conteudo-etapa space-y-6 pt-6 border-t border-slate-200/80 dark:border-slate-800">
             <div class="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-sm space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
                     <div class="flex items-center gap-4">
@@ -996,7 +691,7 @@
                             <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100">Conclusão e Relatório Final</h2>
                         </div>
                     </div>
-                    <div id="detalhe-status-7" class="detalhe-badge-status self-start sm:self-auto"></div>
+                    
                 </div>
 
                 {{-- Texto Resumido --}}
@@ -1092,48 +787,28 @@
             </div>
         </div>
 
-        {{-- Barra de Navegação Inferior da Etapa --}}
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-            <button type="button"
-                    id="btn-etapa-anterior"
-                    onclick="navegarEtapa(-1)"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold transition-colors">
-                <span class="material-symbols-outlined text-[18px]">chevron_left</span>
-                Etapa Anterior
-            </button>
+    </div>
 
-            <button type="button"
-                    onclick="toggleConclusaoEtapaAtual()"
-                    class="btn-toggle-conclusao inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm">
-                <span class="material-symbols-outlined text-[18px]">check_circle</span>
-                <span class="btn-texto">Marcar como concluída</span>
-            </button>
-
-            <button type="button"
-                    id="btn-etapa-proxima"
-                    onclick="navegarEtapa(1)"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
-                Próxima Etapa
-                <span class="material-symbols-outlined text-[18px]">chevron_right</span>
-            </button>
+    {{-- Banner de Ação Final --}}
+    <div class="rounded-3xl bg-slate-900 text-white p-8 sm:p-10 text-center relative overflow-hidden shadow-lg mt-8">
+        <div class="relative z-10 max-w-2xl mx-auto">
+            <h3 class="text-2xl sm:text-3xl font-black mb-3">Tudo pronto para dar o próximo passo?</h3>
+            <p class="text-slate-300 text-sm sm:text-base mb-6">
+                Consulte as empresas conveniadas para encontrar oportunidades ou acesse seu painel para acompanhar seus registros de estágio.
+            </p>
+            <div class="flex flex-wrap justify-center gap-3">
+                <a href="/empresas" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                    Ver Empresas Conveniadas
+                </a>
+                <a href="/dashboard" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition-colors">
+                    Acessar Minha Dashboard
+                </a>
+            </div>
         </div>
     </div>
 </main>
 
-{{-- ========================================================================= --}}
-{{-- SCRIPTS DE INTERATIVIDADE, PERSISTÊNCIA E DADOS DA TABELA                 --}}
-{{-- ========================================================================= --}}
 <script>
-    // Estado inicial persistido no servidor
-    const estadoTutorial = {
-        etapaAtual: {{ $etapaAtiva ?? 'null' }},
-        concluidas: @json($concluidas ?? []),
-        totalEtapas: 7,
-        isAutenticado: @json($isAutenticado ?? false),
-        cursoSelecionado: 'telecom'
-    };
-
-    // Dados Exatos das 23 Atividades da Tabela para os 4 Cursos (Transcrição Oficial)
     const tabelaAtividades = [
         {
             nome: "Experimentos e atividades específicas em ambientes especiais",
@@ -1344,285 +1019,16 @@
         }
     ];
 
-    // Inicialização da Página
+
+
+    let cursoAtivo = 'telecom';
+
     document.addEventListener('DOMContentLoaded', () => {
-        // Se visitante, tenta recuperar dados do localStorage se houver
-        if (!estadoTutorial.isAutenticado) {
-            try {
-                const salvoLocal = localStorage.getItem('nexo_tutorial_concluidas');
-                if (salvoLocal) {
-                    const parsed = JSON.parse(salvoLocal);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        estadoTutorial.concluidas = Array.from(new Set([...estadoTutorial.concluidas, ...parsed]));
-                    }
-                }
-            } catch (e) {
-                console.warn('Erro ao ler localStorage', e);
-            }
-        }
-
         renderizarTabelaAtividades('telecom');
-        atualizarIndicadoresProgresso();
-
-        // Checa se há etapa na URL ou estado inicial
-        const urlParams = new URLSearchParams(window.location.search);
-        const etapaUrl = parseInt(urlParams.get('etapa'), 10);
-        if (etapaUrl >= 1 && etapaUrl <= 7) {
-            abrirEtapa(etapaUrl, false);
-        } else if (estadoTutorial.etapaAtual) {
-            abrirEtapa(estadoTutorial.etapaAtual, false);
-        } else {
-            voltarVisaoGeral(false);
-        }
     });
 
-    // Tratamento de botão voltar/avançar do navegador
-    window.addEventListener('popstate', (e) => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const etapaUrl = parseInt(urlParams.get('etapa'), 10);
-        if (etapaUrl >= 1 && etapaUrl <= 7) {
-            abrirEtapa(etapaUrl, false);
-        } else {
-            voltarVisaoGeral(false);
-        }
-    });
-
-    // Abrir uma Etapa Detalhada
-    function abrirEtapa(numeroEtapa, atualizarHistorico = true) {
-        if (numeroEtapa < 1 || numeroEtapa > 7) return;
-
-        estadoTutorial.etapaAtual = numeroEtapa;
-
-        // Alterna containers visuais
-        document.getElementById('secao-visao-geral').classList.add('hidden');
-        document.getElementById('secao-detalhe-etapa').classList.remove('hidden');
-
-        // Oculta todos os conteúdos e exibe o da etapa atual
-        document.querySelectorAll('.conteudo-etapa').forEach(el => el.classList.add('hidden'));
-        const painelEtapa = document.getElementById(`conteudo-etapa-${numeroEtapa}`);
-        if (painelEtapa) {
-            painelEtapa.classList.remove('hidden');
-        }
-
-        // Atualiza botões anterior / próximo
-        const btnAnt = document.getElementById('btn-etapa-anterior');
-        const btnProx = document.getElementById('btn-etapa-proxima');
-        if (btnAnt) {
-            btnAnt.disabled = numeroEtapa === 1;
-            btnAnt.classList.toggle('opacity-40', numeroEtapa === 1);
-            btnAnt.classList.toggle('cursor-not-allowed', numeroEtapa === 1);
-        }
-        if (btnProx) {
-            btnProx.disabled = numeroEtapa === 7;
-            btnProx.classList.toggle('opacity-40', numeroEtapa === 7);
-            btnProx.classList.toggle('cursor-not-allowed', numeroEtapa === 7);
-        }
-
-        // Atualiza pílulas de navegação rápida
-        document.querySelectorAll('.nav-pill').forEach((pill, idx) => {
-            const num = idx + 1;
-            if (num === numeroEtapa) {
-                pill.className = 'nav-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 bg-blue-600 text-white shadow-sm border border-blue-600';
-            } else {
-                const foiConcluida = estadoTutorial.concluidas.includes(num);
-                pill.className = foiConcluida
-                    ? 'nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
-                    : 'nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700';
-            }
-        });
-
-        // Atualiza estado do botão de conclusão
-        atualizarBotoesConclusao(numeroEtapa);
-
-        // Atualiza histórico do navegador
-        if (atualizarHistorico) {
-            const url = new URL(window.location);
-            url.searchParams.set('etapa', numeroEtapa);
-            window.history.pushState({ etapa: numeroEtapa }, '', url);
-        }
-
-        // Rola suavemente até o topo da seção
-        document.getElementById('secao-detalhe-etapa').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    // Voltar para a Visão Geral
-    function voltarVisaoGeral(atualizarHistorico = true) {
-        estadoTutorial.etapaAtual = null;
-
-        document.getElementById('secao-detalhe-etapa').classList.add('hidden');
-        document.getElementById('secao-visao-geral').classList.remove('hidden');
-
-        if (atualizarHistorico) {
-            const url = new URL(window.location);
-            url.searchParams.delete('etapa');
-            window.history.pushState({}, '', url);
-        }
-
-        document.getElementById('tutorial-app').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    // Navegar para Etapa Anterior ou Próxima
-    function navegarEtapa(delta) {
-        if (!estadoTutorial.etapaAtual) return;
-        const nova = estadoTutorial.etapaAtual + delta;
-        if (nova >= 1 && nova <= 7) {
-            abrirEtapa(nova);
-        }
-    }
-
-    // Alternar Conclusão da Etapa Atual
-    async function toggleConclusaoEtapaAtual() {
-        if (!estadoTutorial.etapaAtual) return;
-        await alternarConclusaoEtapa(estadoTutorial.etapaAtual);
-    }
-
-    // Requisição para persistir a conclusão da etapa
-    async function alternarConclusaoEtapa(numeroEtapa) {
-        const jaConcluida = estadoTutorial.concluidas.includes(numeroEtapa);
-        const novoStatus = !jaConcluida;
-
-        // Feedback otimista imediato
-        if (novoStatus) {
-            if (!estadoTutorial.concluidas.includes(numeroEtapa)) {
-                estadoTutorial.concluidas.push(numeroEtapa);
-            }
-        } else {
-            estadoTutorial.concluidas = estadoTutorial.concluidas.filter(e => e !== numeroEtapa);
-        }
-
-        // Se visitante, salva em localStorage
-        if (!estadoTutorial.isAutenticado) {
-            try {
-                localStorage.setItem('nexo_tutorial_concluidas', JSON.stringify(estadoTutorial.concluidas));
-            } catch (e) {}
-        }
-
-        atualizarIndicadoresProgresso();
-        if (estadoTutorial.etapaAtual === numeroEtapa) {
-            atualizarBotoesConclusao(numeroEtapa);
-        }
-
-        // Envia requisição persistente ao servidor
-        try {
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-            const resposta = await fetch(`/tutorial/etapa/${numeroEtapa}/toggle`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken || ''
-                },
-                body: JSON.stringify({ concluida: novoStatus })
-            });
-
-            if (resposta.ok) {
-                const dados = await resposta.json();
-                if (dados.concluidas) {
-                    estadoTutorial.concluidas = dados.concluidas.map(n => parseInt(n, 10));
-                    atualizarIndicadoresProgresso();
-                    if (estadoTutorial.etapaAtual === numeroEtapa) {
-                        atualizarBotoesConclusao(numeroEtapa);
-                    }
-                }
-            }
-        } catch (erro) {
-            console.error('Erro ao sincronizar conclusão com o servidor:', erro);
-        }
-    }
-
-    // Atualiza botões e badges de conclusão da etapa
-    function atualizarBotoesConclusao(numeroEtapa) {
-        const estaConcluida = estadoTutorial.concluidas.includes(numeroEtapa);
-        const botoes = document.querySelectorAll('.btn-toggle-conclusao');
-
-        botoes.forEach(btn => {
-            const spanTexto = btn.querySelector('.btn-texto');
-            const icone = btn.querySelector('.material-symbols-outlined');
-
-            if (estaConcluida) {
-                btn.className = 'btn-toggle-conclusao inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-600';
-                if (spanTexto) spanTexto.textContent = 'Concluída ✓ (Clique para desmarcar)';
-                if (icone) icone.textContent = 'check_circle';
-            } else {
-                btn.className = 'btn-toggle-conclusao inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm bg-blue-600 hover:bg-blue-700 text-white border border-blue-600';
-                if (spanTexto) spanTexto.textContent = 'Marcar como concluída';
-                if (icone) icone.textContent = 'check_circle_outline';
-            }
-        });
-
-        // Atualiza badge de status no detalhe da etapa
-        const badgeDetalhe = document.getElementById(`detalhe-status-${numeroEtapa}`);
-        if (badgeDetalhe) {
-            if (estaConcluida) {
-                badgeDetalhe.innerHTML = `
-                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                        <span class="material-symbols-outlined text-[16px]">check_circle</span> Etapa Concluída
-                    </span>
-                `;
-            } else {
-                badgeDetalhe.innerHTML = `
-                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                        <span class="material-symbols-outlined text-[16px]">schedule</span> Etapa Pendente
-                    </span>
-                `;
-            }
-        }
-    }
-
-    // Atualiza todos os indicadores visuais de progresso
-    function atualizarIndicadoresProgresso() {
-        const total = estadoTutorial.totalEtapas;
-        const concluidasCount = estadoTutorial.concluidas.length;
-        const porcentagem = Math.round((concluidasCount / total) * 100);
-
-        // Barra e textos do topo
-        const elTexto = document.getElementById('progresso-texto');
-        const elPorcentagem = document.getElementById('progresso-porcentagem');
-        const elBarra = document.getElementById('progresso-barra');
-
-        if (elTexto) elTexto.textContent = `${concluidasCount} de ${total} etapas concluídas`;
-        if (elPorcentagem) elPorcentagem.textContent = `${porcentagem}%`;
-        if (elBarra) elBarra.style.width = `${porcentagem}%`;
-
-        // Atualiza dots no stepper do hero
-        for (let i = 1; i <= total; i++) {
-            const dot = document.getElementById(`stepper-dot-${i}`);
-            if (dot) {
-                const foiConcluida = estadoTutorial.concluidas.includes(i);
-                if (foiConcluida) {
-                    dot.className = 'stepper-dot flex items-center justify-center w-8 h-8 rounded-xl text-xs font-bold transition-all shrink-0 bg-emerald-500 text-white border border-emerald-300 shadow-sm hover:scale-105';
-                    dot.innerHTML = `<span class="material-symbols-outlined text-[18px]">check</span>`;
-                } else {
-                    dot.className = 'stepper-dot flex items-center justify-center w-8 h-8 rounded-xl text-xs font-bold transition-all shrink-0 border border-white/30 bg-white/10 text-white hover:bg-white/25 hover:scale-105';
-                    dot.textContent = i;
-                }
-            }
-
-            // Atualiza badges nos cards da visão geral
-            const badgeCard = document.getElementById(`badge-status-${i}`);
-            const cardEl = document.getElementById(`card-etapa-${i}`);
-            if (badgeCard) {
-                const foiConcluida = estadoTutorial.concluidas.includes(i);
-                if (foiConcluida) {
-                    badgeCard.className = 'badge-status inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60';
-                    badgeCard.innerHTML = `<span class="material-symbols-outlined text-[14px]">check_circle</span> Concluída`;
-                    if (cardEl) {
-                        cardEl.classList.add('border-emerald-200', 'dark:border-emerald-900/40');
-                    }
-                } else {
-                    badgeCard.className = 'badge-status inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400';
-                    badgeCard.innerHTML = `<span class="material-symbols-outlined text-[14px]">schedule</span> Pendente`;
-                    if (cardEl) {
-                        cardEl.classList.remove('border-emerald-200', 'dark:border-emerald-900/40');
-                    }
-                }
-            }
-        }
-    }
-
-    // Alternância de Curso na Tabela da Etapa 3
     function selecionarCurso(chaveCurso) {
-        estadoTutorial.cursoSelecionado = chaveCurso;
+        cursoAtivo = chaveCurso;
         renderizarTabelaAtividades(chaveCurso);
     }
 
@@ -1681,5 +1087,6 @@
 
         corpoTabela.innerHTML = html;
     }
+
 </script>
 @endsection

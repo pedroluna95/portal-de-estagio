@@ -26,13 +26,13 @@
             </a>
             <a href="{{ route('admin.empresas') }}"
                class="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-4 py-2.5 text-sm font-semibold shadow-sm transition-all">
-                <span class="material-symbols-outlined text-[20px] text-emerald-600">upload_file</span>
+                <span class="material-symbols-outlined text-[20px] text-emerald-600 dark:text-emerald-400">upload_file</span>
                 Importar Convênios
             </a>
             <a href="{{ route('admin.tables') }}"
                class="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-3.5 py-2.5 text-sm font-semibold shadow-sm transition-all"
                title="Visualizador de dados do sistema">
-                <span class="material-symbols-outlined text-[20px] text-amber-500">database</span>
+                <span class="material-symbols-outlined text-[20px] text-amber-500 dark:text-amber-400">database</span>
             </a>
         </div>
     </div>
@@ -128,7 +128,7 @@
                         <div class="p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/40">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Ativos em Andamento</span>
-                                <span class="material-symbols-outlined text-emerald-600 text-[20px]">play_circle</span>
+                                <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-[20px]">play_circle</span>
                             </div>
                             <p class="text-3xl font-extrabold text-emerald-800 dark:text-emerald-300 mt-2">{{ $contadores['estagios_ativos'] }}</p>
                             <p class="text-xs text-emerald-600/80 dark:text-emerald-400/80 mt-1">Alunos cumprindo jornada</p>
@@ -137,7 +137,7 @@
                         <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">Concluídos / Finalizados</span>
-                                <span class="material-symbols-outlined text-slate-500 text-[20px]">check_circle</span>
+                                <span class="material-symbols-outlined text-slate-500 dark:text-slate-400 text-[20px]">check_circle</span>
                             </div>
                             <p class="text-3xl font-extrabold text-slate-900 dark:text-slate-100 mt-2">{{ max(0, $contadores['total_estagios'] - $contadores['estagios_ativos']) }}</p>
                             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Horas entregues e validadas</p>
@@ -146,7 +146,7 @@
                         <div class="p-4 rounded-xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/40">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">Presenças Lançadas</span>
-                                <span class="material-symbols-outlined text-blue-600 text-[20px]">event_available</span>
+                                <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-[20px]">event_available</span>
                             </div>
                             <p class="text-3xl font-extrabold text-blue-800 dark:text-blue-300 mt-2">{{ number_format($contadores['presencas_totais'], 0, ',', '.') }}</p>
                             <p class="text-xs text-blue-600/80 dark:text-blue-400/80 mt-1">Registros totais de ponto</p>
@@ -430,7 +430,7 @@
                                     </span>
                                 </td>
                                 <td class="px-5 py-3.5 text-right">
-                                    <a href="/admin/usuarios/{{ $a->user_id }}/edit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 transition-colors">
+                                    <a href="/admin/usuarios/{{ $a->user_id }}/edit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors">
                                         <span class="material-symbols-outlined text-[16px]">edit</span>
                                         Editar
                                     </a>
@@ -498,7 +498,7 @@
                                     </span>
                                 </td>
                                 <td class="px-5 py-3.5 text-right">
-                                    <a href="/admin/usuarios/{{ $o->user_ID }}/edit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 transition-colors">
+                                    <a href="/admin/usuarios/{{ $o->user_ID }}/edit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors">
                                         <span class="material-symbols-outlined text-[16px]">edit</span>
                                         Editar
                                     </a>

@@ -60,7 +60,7 @@
             <div class="flex items-center gap-2">
                 <button type="button" onclick="toggleFiltros()" id="btn-filtros"
                         class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-semibold transition-colors
-                               {{ ($status || ($uf ?? '') || $ordem !== 'nome_asc')
+                               {{ ($status || ($uf ?? '') || ($cidade ?? '') || $ordem !== 'nome_asc')
                                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400'
                                    : 'border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100' }}">
                     <span class="material-symbols-outlined text-[18px]">tune</span>
@@ -74,8 +74,8 @@
             </div>
         </div>
 
-        <div id="painel-filtros" class="{{ ($status || $ordem !== 'nome_asc') ? '' : 'hidden' }} px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 pt-2">
+        <div id="painel-filtros" class="{{ ($status || ($uf ?? '') || ($cidade ?? '') || $ordem !== 'nome_asc') ? '' : 'hidden' }} px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">Situação do Convênio</label>
                     <select name="status" class="w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2 px-3 text-sm focus:border-blue-500 focus:ring-blue-500">
@@ -86,10 +86,19 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">Estado (UF)</label>
-                    <select name="uf" class="w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2 px-3 text-sm focus:border-blue-500 focus:ring-blue-500">
+                    <select name="uf" onchange="this.form.submit()" class="w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2 px-3 text-sm focus:border-blue-500 focus:ring-blue-500">
                         <option value="">Todos os estados</option>
                         @foreach($ufsDisponiveis as $ufOpcao)
                             <option value="{{ $ufOpcao }}" {{ ($uf ?? '') === $ufOpcao ? 'selected' : '' }}>{{ $ufOpcao }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">Cidade</label>
+                    <select name="cidade" class="w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2 px-3 text-sm focus:border-blue-500 focus:ring-blue-500">
+                        <option value="">Todas as cidades</option>
+                        @foreach($cidadesDisponiveis as $cidadeOpcao)
+                            <option value="{{ $cidadeOpcao }}" {{ ($cidade ?? '') === $cidadeOpcao ? 'selected' : '' }}>{{ $cidadeOpcao }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -102,13 +111,13 @@
                         <option value="recentes" {{ $ordem === 'recentes' ? 'selected' : '' }}>Cadastrados Recentemente</option>
                     </select>
                 </div>
-                <div class="sm:col-span-2 md:col-span-3 flex items-center gap-2 pt-1">
+                <div class="sm:col-span-2 lg:col-span-4 flex items-center gap-2 pt-1">
                     <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition-colors">
                         Aplicar Filtros
                     </button>
-                    @if($busca || $status || ($uf ?? '') || $ordem !== 'nome_asc')
+                    @if($busca || $status || ($uf ?? '') || ($cidade ?? '') || $ordem !== 'nome_asc')
                         <a href="{{ route('empresas.index') }}" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                            Limpar
+                            Limpar Filtros
                         </a>
                     @endif
                 </div>
@@ -186,7 +195,13 @@
             <div class="col-span-full rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-12 text-center shadow-sm">
                 <span class="material-symbols-outlined text-slate-300 dark:text-slate-600 text-[56px]">domain_disabled</span>
                 <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-1 mt-3">Nenhuma empresa encontrada</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Tente remover filtros ou pesquisar por outro nome ou CNPJ.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">
+                    @if(!empty($cidade))
+                        Nenhuma empresa conveniada foi encontrada para a cidade de <strong>{{ $cidade }}</strong>{{ !empty($uf) ? " ($uf)" : '' }}.
+                    @else
+                        Tente remover filtros ou pesquisar por outro nome, CNPJ ou cidade.
+                    @endif
+                </p>
                 <a href="{{ route('empresas.index') }}" class="inline-flex px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition-colors">
                     Limpar Filtros
                 </a>

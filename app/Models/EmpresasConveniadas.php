@@ -103,6 +103,18 @@ class EmpresasConveniadas extends Model
     }
 
     /**
+     * Scope para filtrar por Cidade / Município.
+     */
+    public function scopePorCidade($query, ?string $cidade)
+    {
+        if (! $cidade) {
+            return $query;
+        }
+
+        return $query->where('municipio', trim($cidade));
+    }
+
+    /**
      * Scope para empresas com localização já verificada via CNPJ.
      */
     public function scopeComLocalizacao($query)
