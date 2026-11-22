@@ -17,6 +17,7 @@ return new class extends Migration
             $table->decimal('horas', 5, 2)->nullable();
             $table->time('entrada')->nullable();
             $table->time('saida')->nullable();
+            $table->string('tipo', 20)->default('comparecimento');
             $table->string('status', 20)->default('pendente');
             $table->string('modo', 20)->default('oficial');
             $table->string('observacao', 500)->nullable();

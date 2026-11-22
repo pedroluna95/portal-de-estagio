@@ -35,6 +35,7 @@ class PresencaController extends Controller
 
         $dados = $request->validate([
             'modo' => ['required', 'in:oficial,pessoal'],
+            'tipo' => ['nullable', 'string', 'in:comparecimento,falta,licenca,feriado,C,F,L,X'],
             'data' => [
                 'bail',
                 'required',
@@ -60,14 +61,41 @@ class PresencaController extends Controller
             'observacao.max' => 'A observação deve ter no máximo 500 caracteres.',
         ]);
 
+        $tipoNormalizado = match ($dados['tipo'] ?? 'comparecimento') {
+            'F', 'falta' => Presenca::TIPO_FALTA,
+            'L', 'licenca' => Presenca::TIPO_LICENCA,
+            'X', 'feriado' => Presenca::TIPO_FERIADO,
+            default => Presenca::TIPO_COMPARECIMENTO,
+        };
+
+        // No pedido de licença é obrigatório informar o motivo
+        if ($tipoNormalizado === Presenca::TIPO_LICENCA) {
+            $request->validate([
+                'observacao' => ['required', 'string', 'min:3', 'max:500'],
+            ], [
+                'observacao.required' => 'No pedido de licença é obrigatório informar o motivo.',
+                'observacao.min' => 'O motivo da licença deve ter pelo menos 3 caracteres.',
+                'observacao.max' => 'O motivo da licença deve ter no máximo 500 caracteres.',
+            ]);
+            $dados['observacao'] = $request->input('observacao');
+        }
+
+        // Sábado e domingo coloca automaticamente X
+        $dataCarbon = \Illuminate\Support\Carbon::parse($dados['data']);
+        if ($dataCarbon->isWeekend()) {
+            throw ValidationException::withMessages([
+                'data' => 'Sábados e domingos são automaticamente registrados como X (sem expediente).',
+            ]);
+        }
+
         if ($dados['modo'] === Presenca::MODO_OFICIAL && ! $estagio->supervisor_id) {
             throw ValidationException::withMessages([
                 'modo' => 'Este estágio ainda não tem um supervisor responsável. Peça ao orientador para vinculá-lo antes de enviar uma presença oficial.',
             ]);
         }
 
-        $diaIso = (int) \Illuminate\Support\Carbon::parse($dados['data'])->dayOfWeekIso;
-        if (! $estagio->jornada->trabalhaNoDia($diaIso)) {
+        $diaIso = (int) $dataCarbon->dayOfWeekIso;
+        if ($tipoNormalizado === Presenca::TIPO_COMPARECIMENTO && ! $estagio->jornada->trabalhaNoDia($diaIso)) {
             throw ValidationException::withMessages([
                 'data' => 'A data selecionada não está prevista na jornada deste estágio.',
             ]);
@@ -84,11 +112,16 @@ class PresencaController extends Controller
             ]);
         }
 
+        $horas = $tipoNormalizado === Presenca::TIPO_COMPARECIMENTO
+            ? (float) $estagio->jornada->horas_diarias
+            : 0.0;
+
         try {
             $presenca = Presenca::create([
                 'estagio_id' => $estagio->id,
                 'data' => $dados['data'],
-                'horas' => (float) $estagio->jornada->horas_diarias,
+                'horas' => $horas,
+                'tipo' => $tipoNormalizado,
                 'modo' => $dados['modo'],
                 'status' => $dados['modo'] === Presenca::MODO_OFICIAL
                     ? Presenca::STATUS_PENDENTE
@@ -110,12 +143,19 @@ class PresencaController extends Controller
             throw $exception;
         }
 
-        $mensagem = $dados['modo'] === Presenca::MODO_OFICIAL
-            ? 'Presença oficial enviada ao supervisor para validação.'
-            : 'Registro pessoal salvo. Ele não será enviado ao supervisor nem contará nas horas oficiais.';
+        $mensagem = match ($tipoNormalizado) {
+            Presenca::TIPO_LICENCA => $dados['modo'] === Presenca::MODO_OFICIAL
+                ? 'Pedido de licença (L) registrado e enviado ao supervisor para validação. Motivo informado.'
+                : 'Pedido de licença (L) registrado em modo pessoal.',
+            Presenca::TIPO_FALTA => 'Falta (F) registrada com sucesso.',
+            Presenca::TIPO_FERIADO => 'Feriado / dia sem expediente (X) registrado com sucesso.',
+            default => $dados['modo'] === Presenca::MODO_OFICIAL
+                ? 'Presença oficial enviada ao supervisor para validação. Duração: ' . $this->estagioService->formatarMinutos($presenca->minutos) . '.'
+                : 'Registro pessoal salvo. Ele não será enviado ao supervisor nem contará nas horas oficiais. Duração: ' . $this->estagioService->formatarMinutos($presenca->minutos) . '.',
+        };
 
         return redirect()->route('estagios.show', $estagio)
-            ->with('success', $mensagem . ' Duração: ' . $this->estagioService->formatarMinutos($presenca->minutos) . '.');
+            ->with('success', $mensagem);
     }
 
     public function aprovar(Request $request, int $presencaId)

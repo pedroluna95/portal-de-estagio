@@ -64,24 +64,32 @@ document.addEventListener('DOMContentLoaded', () => {
         botaoAbrirModal?.focus();
     }
 
-    function criarCelula(numero, data, status, rotulo, selecionavel) {
+    function criarCelula(numero, data, status, rotulo, selecionavel, codigoVisual = '') {
         const elemento = document.createElement(selecionavel ? 'button' : 'span');
         if (selecionavel) elemento.type = 'button';
-        elemento.className = 'aspect-square min-w-0 rounded text-sm font-medium transition-colors';
+        elemento.className = 'aspect-square min-w-0 rounded text-sm font-medium transition-colors flex flex-col items-center justify-center p-0.5';
         elemento.setAttribute('role', 'gridcell');
-        elemento.textContent = String(numero);
+
+        if (codigoVisual) {
+            elemento.innerHTML = `<span class="block font-bold leading-none text-xs sm:text-sm">${numero}</span><span class="block text-[9px] sm:text-[10px] font-mono font-bold leading-tight mt-0.5 opacity-90">${codigoVisual}</span>`;
+        } else {
+            elemento.textContent = String(numero);
+        }
 
         const classes = {
             presente: 'border border-emerald-300 dark:border-emerald-800 bg-emerald-200 dark:bg-emerald-950/70 text-emerald-950 dark:text-emerald-200 hover:bg-emerald-300 dark:hover:bg-emerald-900',
             falta: 'border border-rose-300 dark:border-rose-800 bg-rose-200 dark:bg-rose-950/70 text-rose-950 dark:text-rose-200 hover:bg-rose-300 dark:hover:bg-rose-900',
+            licenca: 'border border-amber-300 dark:border-amber-800 bg-amber-200 dark:bg-amber-950/70 text-amber-950 dark:text-amber-200 hover:bg-amber-300 dark:hover:bg-amber-900',
+            feriado: 'border border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700',
+            fim_de_semana: 'border border-slate-200/60 dark:border-slate-800/60 bg-slate-100/70 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 font-normal',
             recusada: 'border border-rose-300 dark:border-rose-800 bg-rose-200 dark:bg-rose-950/70 text-rose-950 dark:text-rose-200 hover:bg-rose-300 dark:hover:bg-rose-900',
             pendente: 'border border-amber-300 dark:border-amber-800 bg-amber-200 dark:bg-amber-950/70 text-amber-950 dark:text-amber-200 hover:bg-amber-300 dark:hover:bg-amber-900',
             pessoal: 'border border-blue-300 dark:border-blue-800 bg-blue-200 dark:bg-blue-950/70 text-blue-950 dark:text-blue-200 hover:bg-blue-300 dark:hover:bg-blue-900',
             futuro: 'border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400',
-            neutro: 'bg-slate-100 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500',
+            neutro: 'bg-slate-100/60 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 border border-transparent',
             fora: 'bg-white dark:bg-slate-900 text-slate-300 dark:text-slate-600',
         };
-        elemento.classList.add(...classes[status].split(' '));
+        elemento.classList.add(...(classes[status] || classes.neutro).split(' '));
         elemento.setAttribute('aria-label', `${numero}: ${rotulo}`);
         elemento.title = rotulo;
 
@@ -91,7 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
             elemento.addEventListener('click', () => {
                 campoData.value = data;
                 campoData.dispatchEvent(new Event('change', {bubbles: true}));
-                    abrirModal();
+                abrirModal();
                 renderizar();
             });
         }
@@ -128,37 +136,66 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = new Date(mesAtual.getFullYear(), mesAtual.getMonth(), dia);
             const chaveData = formatarData(data);
             const diaIso = data.getDay() === 0 ? 7 : data.getDay();
+            const eFimDeSemana = (diaIso === 6 || diaIso === 7);
             const registro = dados.presencas[chaveData];
             const previsto = dados.dias.includes(diaIso);
             const estaNoPeriodo = dentroDoEstagio(chaveData);
             let status = 'neutro';
             let rotulo = 'Dia fora da jornada';
+            let codigoVisual = '';
 
             if (!estaNoPeriodo) {
                 status = 'fora';
                 rotulo = 'Fora do período do estágio';
+            } else if (eFimDeSemana) {
+                // Sábado e domingo coloca automaticamente X
+                status = 'fim_de_semana';
+                rotulo = diaIso === 6 ? 'Sábado - Sem expediente (X)' : 'Domingo - Sem expediente (X)';
+                codigoVisual = 'X';
+            } else if (registro?.tipo === 'licenca' || registro?.codigo === 'L') {
+                status = 'licenca';
+                rotulo = 'Licença (L) - ' + (registro.status === 'aprovada' ? 'Aprovada' : (registro.status === 'pendente' ? 'Aguardando validação' : 'Recusada'));
+                codigoVisual = 'L';
+            } else if (registro?.tipo === 'feriado' || registro?.codigo === 'X') {
+                status = 'feriado';
+                rotulo = 'Feriado / Dia sem expediente (X)';
+                codigoVisual = 'X';
+            } else if (registro?.tipo === 'falta' || registro?.codigo === 'F') {
+                status = 'falta';
+                rotulo = 'Falta registrada (F)';
+                codigoVisual = 'F';
             } else if (registro?.modo === 'pessoal') {
                 status = 'pessoal';
-                rotulo = 'Registro pessoal, visível somente para você';
+                rotulo = 'Registro pessoal (C), visível somente para você';
+                codigoVisual = registro.codigo || 'C';
             } else if (registro?.status === 'recusada') {
                 status = 'recusada';
-                rotulo = 'Presença recusada';
+                rotulo = 'Presença recusada (F)';
+                codigoVisual = 'F';
             } else if (registro?.status === 'pendente') {
                 status = 'pendente';
-                rotulo = 'Presença oficial aguardando validação do supervisor';
+                rotulo = 'Comparecimento (C) aguardando validação do supervisor';
+                codigoVisual = 'C';
             } else if (registro?.status === 'aprovada') {
                 status = 'presente';
-                rotulo = 'Presença validada pelo supervisor';
+                rotulo = 'Comparecimento (C) validado pelo supervisor';
+                codigoVisual = 'C';
             } else if (previsto && chaveData < dados.hoje) {
                 status = 'falta';
-                rotulo = 'Falta, sem presença registrada';
+                rotulo = 'Falta sem registro (F)';
+                codigoVisual = 'F';
             } else if (previsto) {
                 status = 'futuro';
                 rotulo = 'Dia previsto, ainda não realizado';
+                codigoVisual = '';
+            } else {
+                status = 'neutro';
+                rotulo = 'Sem expediente previsto (X)';
+                codigoVisual = 'X';
             }
 
-            const podeSelecionar = Boolean(campoData && modal && estaNoPeriodo && previsto && !registro && chaveData < dados.hoje);
-            grade.appendChild(criarCelula(dia, chaveData, status, rotulo, podeSelecionar));
+            const podeSelecionar = Boolean(campoData && modal && estaNoPeriodo && !eFimDeSemana && !registro && chaveData < dados.hoje);
+            grade.appendChild(criarCelula(dia, chaveData, status, rotulo, podeSelecionar, codigoVisual));
         }
     }
 

@@ -323,6 +323,17 @@ class FichaFrequenciaService
         if ($presencasDoDia && $presencasDoDia->isNotEmpty()) {
             $oficial = $presencasDoDia->firstWhere('modo', Presenca::MODO_OFICIAL) ?? $presencasDoDia->first();
 
+            // Conforme tutorial oficial: C = Comparecimento | F = Falta | L = Licença | X = Feriado
+            if ($oficial->tipo === Presenca::TIPO_LICENCA || $oficial->tipo === 'L') {
+                return 'L';
+            }
+            if ($oficial->tipo === Presenca::TIPO_FERIADO || $oficial->tipo === 'X') {
+                return 'X';
+            }
+            if ($oficial->tipo === Presenca::TIPO_FALTA || $oficial->tipo === 'F') {
+                return 'F';
+            }
+
             // SE E SOMENTE SE o aluno bater o ponto e o ponto for aprovado -> Presente ('C')
             if ($oficial->status === Presenca::STATUS_APROVADA) {
                 return 'C';

@@ -274,10 +274,9 @@ class EstagioFlowTest extends TestCase
         $this->withSession(['usuario_id' => $alunoId])
             ->get(route('estagios.show', $stage))
             ->assertViewHas('calendarData', fn (array $calendarData) =>
-                $calendarData['presencas']['2026-10-02'] === [
-                    'modo' => Presenca::MODO_OFICIAL,
-                    'status' => Presenca::STATUS_PENDENTE,
-                ]
+                isset($calendarData['presencas']['2026-10-02']) &&
+                $calendarData['presencas']['2026-10-02']['modo'] === Presenca::MODO_OFICIAL &&
+                $calendarData['presencas']['2026-10-02']['status'] === Presenca::STATUS_PENDENTE
             );
 
         $this->withSession(['usuario_id' => $alunoId])
@@ -298,7 +297,7 @@ class EstagioFlowTest extends TestCase
             ->assertSee('Calendário de presenças')
             ->assertSee('Não oficial')
             ->assertSee('Oficial')
-            ->assertSee('Aguardando validação')
+            ->assertSee('Aguardando aprovação')
             ->assertSee('style="width: 3%; min-width: 12px', false)
             ->assertSee('bg-blue-500" style="width: 100%"', false)
             ->assertDontSee('Hora de entrada')

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('content')
 <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -548,8 +548,9 @@
         @endif
     </section>
 
-    {{-- Calendário e Modal de Frequência para Aluno com Jornada Ativa --}}
-    @if($papel === 'aluno' && $estagio->jornada && $estagio->status === 'ativo')
+    {{-- Formulário de Frequência para Aluno com Estágio Ativo (com ou sem jornada) --}}
+    @if($papel === 'aluno' && $estagio->status === 'ativo')
+        @if($estagio->jornada)
         <section class="grid gap-6 lg:grid-cols-3" aria-labelledby="titulo-calendario-presencas">
             <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm lg:col-span-2">
                 <div class="flex items-center justify-between mb-5">
@@ -582,11 +583,11 @@
                 </div>
 
                 <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-100 dark:border-slate-800 pt-4 text-xs text-slate-500 dark:text-slate-400" aria-label="Legenda do calendário">
-                    <span class="inline-flex items-center gap-2"><span class="h-3.5 w-3.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"></span>Dia previsto, ainda não realizado</span>
-                    <span class="inline-flex items-center gap-2"><span class="h-3.5 w-3.5 rounded border border-amber-300 bg-amber-200 dark:bg-amber-950/60 dark:border-amber-800"></span>Aguardando validação</span>
+                    <span class="inline-flex items-center gap-2"><span class="h-3.5 w-3.5 rounded border border-emerald-300 bg-emerald-200 dark:bg-emerald-950/60 dark:border-emerald-800 flex items-center justify-center text-[9px] font-bold text-emerald-950 dark:text-emerald-200">C</span>Comparecimento</span>
+                    <span class="inline-flex items-center gap-2"><span class="h-3.5 w-3.5 rounded border border-rose-300 bg-rose-200 dark:bg-rose-950/60 dark:border-rose-800 flex items-center justify-center text-[9px] font-bold text-rose-950 dark:text-rose-200">F</span>Falta</span>
+                    <span class="inline-flex items-center gap-2"><span class="h-3.5 w-3.5 rounded border border-amber-300 bg-amber-200 dark:bg-amber-950/60 dark:border-amber-800 flex items-center justify-center text-[9px] font-bold text-amber-950 dark:text-amber-200">L</span>Licença</span>
+                    <span class="inline-flex items-center gap-2"><span class="h-3.5 w-3.5 rounded border border-slate-300 bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-[9px] font-bold text-slate-700 dark:text-slate-300">X</span>Feriado / Sáb / Dom</span>
                     <span class="inline-flex items-center gap-2"><span class="h-3.5 w-3.5 rounded border border-blue-300 bg-blue-200 dark:bg-blue-950/60 dark:border-blue-800"></span>Registro pessoal</span>
-                    <span class="inline-flex items-center gap-2"><span class="h-3.5 w-3.5 rounded border border-emerald-300 bg-emerald-200 dark:bg-emerald-950/60 dark:border-emerald-800"></span>Presença aprovada</span>
-                    <span class="inline-flex items-center gap-2"><span class="h-3.5 w-3.5 rounded border border-rose-300 bg-rose-200 dark:bg-rose-950/60 dark:border-rose-800"></span>Falta ou presença recusada</span>
                 </div>
 
                 <script id="dados-calendario-presencas" type="application/json">@json($calendarData)</script>
@@ -637,13 +638,54 @@
                 </div>
 
                 <p class="mb-4 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 p-3 text-xs text-blue-900 dark:text-blue-300">
-                    Marque o dia trabalhado. A carga horária de {{ $estagio->jornada->horas_diarias }}h por dia foi definida pelo supervisor. Registre somente dias anteriores a hoje.
+                    Registre a situação do dia conforme os códigos oficiais (<strong>C</strong> = Comparecimento, <strong>F</strong> = Falta, <strong>L</strong> = Licença, <strong>X</strong> = Feriado). Sábados e domingos colocam automaticamente <strong>X</strong>. Registre somente dias anteriores a hoje.
                 </p>
 
                 <form id="form-presenca" method="POST" action="{{ route('estagios.presencas.store', $estagio) }}" class="space-y-4">
                     @csrf
+
+                    {{-- Seleção de Situação / Tipo de Frequência (C, F, L, X) --}}
                     <fieldset>
-                        <legend class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Tipo de registro</legend>
+                        <legend class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                            Situação / Código da Frequência
+                        </legend>
+                        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                            {{-- Comparecimento (C) --}}
+                            <label class="opcao-tipo-presenca flex flex-col items-center justify-center p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-center hover:bg-slate-50 dark:hover:bg-slate-800 transition-all has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/60 dark:has-[:checked]:bg-emerald-950/40 has-[:checked]:text-emerald-900 dark:has-[:checked]:text-emerald-200">
+                                <input type="radio" name="tipo" value="comparecimento" @checked(old('tipo', 'comparecimento') === 'comparecimento') class="sr-only" onchange="atualizarFormPresenca('comparecimento')">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 flex items-center justify-center font-bold text-xs mb-1 font-mono">C</span>
+                                <span class="text-xs font-bold block">Compareceu</span>
+                                <span class="text-[10px] text-slate-400 dark:text-slate-500">Presença normal</span>
+                            </label>
+
+                            {{-- Falta (F) --}}
+                            <label class="opcao-tipo-presenca flex flex-col items-center justify-center p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-center hover:bg-slate-50 dark:hover:bg-slate-800 transition-all has-[:checked]:border-rose-500 has-[:checked]:bg-rose-50/60 dark:has-[:checked]:bg-rose-950/40 has-[:checked]:text-rose-900 dark:has-[:checked]:text-rose-200">
+                                <input type="radio" name="tipo" value="falta" @checked(old('tipo') === 'falta') class="sr-only" onchange="atualizarFormPresenca('falta')">
+                                <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 flex items-center justify-center font-bold text-xs mb-1 font-mono">F</span>
+                                <span class="text-xs font-bold block">Falta</span>
+                                <span class="text-[10px] text-slate-400 dark:text-slate-500">Ausência no dia</span>
+                            </label>
+
+                            {{-- Licença (L) --}}
+                            <label class="opcao-tipo-presenca flex flex-col items-center justify-center p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-center hover:bg-slate-50 dark:hover:bg-slate-800 transition-all has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/60 dark:has-[:checked]:bg-amber-950/40 has-[:checked]:text-amber-900 dark:has-[:checked]:text-amber-200">
+                                <input type="radio" name="tipo" value="licenca" @checked(old('tipo') === 'licenca') class="sr-only" onchange="atualizarFormPresenca('licenca')">
+                                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300 flex items-center justify-center font-bold text-xs mb-1 font-mono">L</span>
+                                <span class="text-xs font-bold block">Pedir Licença</span>
+                                <span class="text-[10px] text-slate-400 dark:text-slate-500">Exige motivo</span>
+                            </label>
+
+                            {{-- Feriado (X) --}}
+                            <label class="opcao-tipo-presenca flex flex-col items-center justify-center p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-center hover:bg-slate-50 dark:hover:bg-slate-800 transition-all has-[:checked]:border-slate-500 has-[:checked]:bg-slate-100 dark:has-[:checked]:bg-slate-800 has-[:checked]:text-slate-900 dark:has-[:checked]:text-slate-100">
+                                <input type="radio" name="tipo" value="feriado" @checked(old('tipo') === 'feriado') class="sr-only" onchange="atualizarFormPresenca('feriado')">
+                                <span class="w-7 h-7 rounded-lg bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 flex items-center justify-center font-bold text-xs mb-1 font-mono">X</span>
+                                <span class="text-xs font-bold block">Feriado</span>
+                                <span class="text-[10px] text-slate-400 dark:text-slate-500">Sem expediente</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Modo de registro</legend>
                         <div class="grid gap-3 sm:grid-cols-2">
                             <label class="flex cursor-pointer items-start gap-2 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 p-3 text-xs text-blue-950 dark:text-blue-200">
                                 <input type="radio" name="modo" value="pessoal" @checked(old('modo', $estagio->supervisor_id ? 'oficial' : 'pessoal') === 'pessoal') required class="mt-0.5 border-blue-300 text-blue-700" />
@@ -657,23 +699,89 @@
                             </label>
                         </div>
                     </fieldset>
+
                     <div>
-                        <label for="data-presenca" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Dia trabalhado</label>
+                        <label for="data-presenca" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Data da ocorrência</label>
                         <input id="data-presenca" type="date" name="data" min="{{ $estagio->data_inicio->toDateString() }}" max="{{ min($estagio->data_fim->toDateString(), today()->subDay()->toDateString()) }}" value="{{ old('data') }}" required class="w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 text-sm focus:border-blue-500 focus:ring-blue-500">
-                        <span class="mt-1 block text-xs font-normal text-slate-400">Escolha um dia anterior a hoje que faça parte da jornada.</span>
+                        <span class="mt-1 block text-xs font-normal text-slate-400">Escolha um dia útil anterior a hoje. Sábados e domingos já recebem X automaticamente.</span>
                     </div>
-                    <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 text-xs text-slate-600 dark:text-slate-400">
-                        Carga atribuída: <strong class="text-slate-900 dark:text-slate-100">{{ $estagio->jornada->horas_diarias }}h</strong>
+
+                    <div id="info-carga-presenca" class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 text-xs text-slate-600 dark:text-slate-400 flex items-center justify-between">
+                        <span>Carga atribuída: <strong id="valor-carga-atribuida" class="text-slate-900 dark:text-slate-100">{{ $estagio->jornada->horas_diarias }}h (Código: C)</strong></span>
+                        <span class="text-[11px] text-slate-400 font-mono">Ficha de Frequência</span>
                     </div>
+
                     <div>
-                        <label for="observacao-presenca" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Observação (opcional)</label>
-                        <textarea id="observacao-presenca" name="observacao" rows="3" maxlength="500" class="w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 text-sm focus:border-blue-500 focus:ring-blue-500">{{ old('observacao') }}</textarea>
+                        <label id="label-observacao-presenca" for="observacao-presenca" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                            Observação (opcional)
+                        </label>
+                        <textarea id="observacao-presenca" name="observacao" rows="3" maxlength="500" class="w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 text-sm focus:border-blue-500 focus:ring-blue-500" placeholder="Insira detalhes ou observações adicionais...">{{ old('observacao') }}</textarea>
+                        <span id="ajuda-motivo-licenca" class="hidden text-xs text-amber-600 dark:text-amber-400 mt-1 font-semibold block">
+                            * No pedido de licença é obrigatório informar o motivo (ex: atestado médico, licença luto, etc.).
+                        </span>
                     </div>
+
                     <div class="flex justify-end gap-2 pt-2">
                         <button type="button" id="cancelar-modal-presenca" class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Cancelar</button>
-                        <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-xs font-semibold text-white">Registrar presença</button>
+                        <button type="submit" id="btn-submit-presenca" class="rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-xs font-semibold text-white">Registrar</button>
                     </div>
                 </form>
+
+                <script>
+                    function atualizarFormPresenca(tipo) {
+                        const labelObs = document.getElementById('label-observacao-presenca');
+                        const txtObs = document.getElementById('observacao-presenca');
+                        const ajudaLicenca = document.getElementById('ajuda-motivo-licenca');
+                        const infoCarga = document.getElementById('valor-carga-atribuida');
+                        const btnSubmit = document.getElementById('btn-submit-presenca');
+                        const horasDiarias = '{{ $estagio->jornada->horas_diarias }}h';
+
+                        if (tipo === 'licenca') {
+                            if (labelObs) labelObs.innerHTML = 'Motivo da Licença <span class="text-rose-500 font-bold">* (obrigatório)</span>';
+                            if (txtObs) {
+                                txtObs.required = true;
+                                txtObs.placeholder = 'Descreva obrigatoriamente o motivo do pedido de licença...';
+                            }
+                            if (ajudaLicenca) ajudaLicenca.classList.remove('hidden');
+                            if (infoCarga) infoCarga.textContent = '0h (Código: L)';
+                            if (btnSubmit) btnSubmit.textContent = 'Enviar Pedido de Licença';
+                        } else if (tipo === 'falta') {
+                            if (labelObs) labelObs.textContent = 'Observação / Justificativa da Falta (opcional)';
+                            if (txtObs) {
+                                txtObs.required = false;
+                                txtObs.placeholder = 'Motivo ou observação da falta (opcional)...';
+                            }
+                            if (ajudaLicenca) ajudaLicenca.classList.add('hidden');
+                            if (infoCarga) infoCarga.textContent = '0h (Código: F)';
+                            if (btnSubmit) btnSubmit.textContent = 'Registrar Falta';
+                        } else if (tipo === 'feriado') {
+                            if (labelObs) labelObs.textContent = 'Nome do Feriado / Observação (opcional)';
+                            if (txtObs) {
+                                txtObs.required = false;
+                                txtObs.placeholder = 'Ex: Feriado Municipal, Recesso Institucional, etc...';
+                            }
+                            if (ajudaLicenca) ajudaLicenca.classList.add('hidden');
+                            if (infoCarga) infoCarga.textContent = '0h (Código: X)';
+                            if (btnSubmit) btnSubmit.textContent = 'Registrar Feriado';
+                        } else {
+                            if (labelObs) labelObs.textContent = 'Observação (opcional)';
+                            if (txtObs) {
+                                txtObs.required = false;
+                                txtObs.placeholder = 'Insira detalhes ou observações adicionais...';
+                            }
+                            if (ajudaLicenca) ajudaLicenca.classList.add('hidden');
+                            if (infoCarga) infoCarga.textContent = horasDiarias + ' (Código: C)';
+                            if (btnSubmit) btnSubmit.textContent = 'Registrar Comparecimento';
+                        }
+                    }
+
+                    document.addEventListener('DOMContentLoaded', () => {
+                        const selecionado = document.querySelector('input[name="tipo"]:checked');
+                        if (selecionado) {
+                            atualizarFormPresenca(selecionado.value);
+                        }
+                    });
+                </script>
             </div>
         </div>
     @endif
@@ -698,10 +806,11 @@
                     <thead class="bg-slate-50 dark:bg-slate-800/80">
                         <tr>
                             <th class="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Data</th>
+                            <th class="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Código / Tipo</th>
                             <th class="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Horas</th>
-                            <th class="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tipo</th>
+                            <th class="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Modo</th>
                             <th class="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Status</th>
-                            <th class="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Observação / Parecer</th>
+                            <th class="px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Observação / Motivo</th>
                             @if($papel === 'supervisor')
                                 <th class="px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ações de Validação</th>
                             @endif
@@ -711,6 +820,12 @@
                         @foreach($estagio->presencas as $presenca)
                             <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
                                 <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">{{ $presenca->data->format('d/m/Y') }}</td>
+                                <td class="px-5 py-3.5">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold {{ $presenca->tipo_badge_class }}">
+                                        <span class="font-mono text-sm">{{ $presenca->codigo }}</span>
+                                        <span>{{ $presenca->tipo_formatado }}</span>
+                                    </span>
+                                </td>
                                 <td class="px-5 py-3.5 font-mono text-xs text-slate-700 dark:text-slate-300">{{ $presenca->horas_formatadas ?? '—' }}</td>
                                 <td class="px-5 py-3.5 text-xs text-slate-500 dark:text-slate-400 capitalize">{{ $presenca->modo }}</td>
                                 <td class="px-5 py-3.5">
@@ -725,10 +840,13 @@
                                 </td>
                                 <td class="px-5 py-3.5 text-xs text-slate-600 dark:text-slate-300">
                                     @if($presenca->observacao)
-                                        <p>{{ $presenca->observacao }}</p>
+                                        <p class="{{ $presenca->tipo === 'licenca' ? 'font-semibold text-amber-800 dark:text-amber-300' : '' }}">
+                                            @if($presenca->tipo === 'licenca') <span class="font-bold">Motivo:</span> @endif
+                                            {{ $presenca->observacao }}
+                                        </p>
                                     @endif
                                     @if($presenca->parecer_supervisor)
-                                        <p class="text-rose-600 dark:text-rose-400 mt-0.5">Motivo: {{ $presenca->parecer_supervisor }}</p>
+                                        <p class="text-rose-600 dark:text-rose-400 mt-0.5">Parecer: {{ $presenca->parecer_supervisor }}</p>
                                     @endif
                                 </td>
                                 @if($papel === 'supervisor')
@@ -780,3 +898,5 @@
     <script src="/js/calendario-presencas.js?v=2" defer></script>
 @endif
 @endsection
+
+

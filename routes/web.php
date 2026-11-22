@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Empresa\EmpresaController;
 use App\Http\Controllers\Estagio\EstagioController;
+use App\Http\Controllers\TutorialController;
 use App\Http\Controllers\Estagio\JornadaEstagioController;
 use App\Http\Controllers\Estagio\PresencaController;
 use App\Http\Middleware\AdminMiddleware;
@@ -42,7 +43,8 @@ Route::get('/cadastro/{tipo?}', [RegisterController::class, 'showRegistrationFor
 Route::post('/cadastro', [RegisterController::class, 'register']);
 
 // Rotas Públicas (acessíveis sem login)
-Route::view('/tutorial', 'aluno.tutorial')->name('tutorial');
+Route::get('/tutorial', [TutorialController::class, 'index'])->name('tutorial');
+Route::post('/tutorial/etapa/{etapa}/toggle', [TutorialController::class, 'toggleEtapa'])->name('tutorial.toggle');
 Route::get('/empresas', [EmpresaController::class, 'index'])->name('empresas.index');
 Route::get('/ficha-frequencia', [EstagioController::class, 'downloadMinhaFicha'])->name('ficha.download');
 

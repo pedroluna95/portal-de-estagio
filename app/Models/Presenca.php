@@ -14,6 +14,11 @@ class Presenca extends Model
     public const MODO_OFICIAL = 'oficial';
     public const MODO_PESSOAL = 'pessoal';
 
+    public const TIPO_COMPARECIMENTO = 'comparecimento';
+    public const TIPO_FALTA = 'falta';
+    public const TIPO_LICENCA = 'licenca';
+    public const TIPO_FERIADO = 'feriado';
+
     protected $table = 'presencas';
     protected $fillable = [
         'estagio_id',
@@ -21,6 +26,7 @@ class Presenca extends Model
         'horas',
         'entrada',
         'saida',
+        'tipo',
         'modo',
         'status',
         'observacao',
@@ -105,6 +111,45 @@ class Presenca extends Model
             self::STATUS_APROVADA => 'bg-green-100 text-green-700',
             self::STATUS_RECUSADA => 'bg-red-100 text-red-700',
             default => 'bg-amber-100 text-amber-700',
+        };
+    }
+
+    /**
+     * Retorna o código oficial do tutorial/ficha (C, F, L, X).
+     */
+    public function getCodigoAttribute(): string
+    {
+        return match ($this->tipo ?? self::TIPO_COMPARECIMENTO) {
+            self::TIPO_FALTA => 'F',
+            self::TIPO_LICENCA => 'L',
+            self::TIPO_FERIADO => 'X',
+            default => 'C',
+        };
+    }
+
+    /**
+     * Retorna o nome amigável do tipo.
+     */
+    public function getTipoFormatadoAttribute(): string
+    {
+        return match ($this->tipo ?? self::TIPO_COMPARECIMENTO) {
+            self::TIPO_FALTA => 'Falta',
+            self::TIPO_LICENCA => 'Licença',
+            self::TIPO_FERIADO => 'Feriado',
+            default => 'Comparecimento',
+        };
+    }
+
+    /**
+     * Retorna a classe do badge para o tipo da presença.
+     */
+    public function getTipoBadgeClassAttribute(): string
+    {
+        return match ($this->tipo ?? self::TIPO_COMPARECIMENTO) {
+            self::TIPO_FALTA => 'bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800',
+            self::TIPO_LICENCA => 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800',
+            self::TIPO_FERIADO => 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300 border border-slate-300 dark:border-slate-700',
+            default => 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800',
         };
     }
 }

@@ -13,6 +13,19 @@ services:
       DB_DATABASE: projeto
       DB_USERNAME: root
       DB_PASSWORD: ""
+    command: >
+      sh -c "
+        if [ ! -f .env ]; then
+          echo '==> Arquivo .env não encontrado. Copiando de .env.example...'
+          cp .env.example .env
+          php artisan key:generate --ansi
+        fi
+        if [ ! -f public/build/manifest.json ]; then
+          echo '==> Assets do Vite não encontrados. Compilando com npm run build...'
+          npm run build
+        fi
+        exec php artisan serve --host=0.0.0.0 --port=8000
+      "
     depends_on:
       - db
 

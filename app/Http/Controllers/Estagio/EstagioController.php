@@ -234,6 +234,8 @@ class EstagioController extends Controller
                     return [
                         'modo' => $presenca->modo,
                         'status' => $presenca->status,
+                        'tipo' => $presenca->tipo ?? Presenca::TIPO_COMPARECIMENTO,
+                        'codigo' => $presenca->codigo,
                     ];
                 }),
         ];

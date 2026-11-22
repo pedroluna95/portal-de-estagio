@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Services\UsuarioService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
 class Usuario extends Model
@@ -31,6 +32,11 @@ class Usuario extends Model
     public function supervisor(): HasOne
     {
         return $this->hasOne(Supervisor::class, 'user_ID', 'user_ID');
+    }
+
+    public function tutorialProgressos(): HasMany
+    {
+        return $this->hasMany(TutorialProgresso::class, 'usuario_id', 'user_ID');
     }
 
     public function getTipoAttribute(): string
