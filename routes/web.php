@@ -53,6 +53,8 @@ Route::get('/ficha-frequencia', [EstagioController::class, 'downloadMinhaFicha']
 Route::middleware(['web', SessionAuthMiddleware::class])->group(function () {
     Route::redirect('/aluno', '/dashboard');
     Route::get('/perfil', [PerfilController::class, 'show'])->name('perfil');
+    Route::post('/perfil', [PerfilController::class, 'update'])->name('perfil.update');
+    Route::post('/perfil/senha', [PerfilController::class, 'updateSenha'])->name('perfil.senha');
     Route::get('/dashboard', [DashboardController::class, 'show'])->name('dashboard');
 
     // Gestão de Estágios e Presenças

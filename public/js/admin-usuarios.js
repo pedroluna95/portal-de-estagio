@@ -7,7 +7,12 @@ function showFormError(message, field = null) {
     const form = document.getElementById('usuario-form');
     if (!form) return;
     let box = form.querySelector('[data-form-error]');
-    if (!box) { box = document.createElement('div'); box.dataset.formError = '1'; box.className = 'mb-4 rounded bg-red-50 p-3 text-sm text-red-700'; form.prepend(box); }
+    if (!box) {
+        box = document.createElement('div');
+        box.dataset.formError = '1';
+        box.className = 'mb-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 p-3.5 text-sm font-semibold text-rose-700 dark:text-rose-300';
+        form.prepend(box);
+    }
     box.textContent = message;
     if (field) document.getElementById(field)?.focus();
 }
@@ -43,8 +48,8 @@ async function fetchAndRenderUsers() {
     const loadingRow = document.createElement('tr');
     const loadingCell = document.createElement('td');
     loadingCell.colSpan = 7;
-    loadingCell.className = 'px-5 py-10 text-center text-sm text-gray-500';
-    loadingCell.textContent = 'Carregando usuários...';
+    loadingCell.className = 'px-5 py-10 text-center text-sm text-slate-500 dark:text-slate-400';
+    loadingCell.innerHTML = '<div class="inline-flex items-center gap-2"><span class="material-symbols-outlined animate-spin text-blue-600 dark:text-blue-400">sync</span> Carregando usuários...</div>';
     loadingRow.appendChild(loadingCell);
     tbody.appendChild(loadingRow);
 
@@ -71,7 +76,7 @@ async function fetchAndRenderUsers() {
         const row = document.createElement('tr');
         const cell = document.createElement('td');
         cell.colSpan = 7;
-        cell.className = 'px-5 py-8 text-center text-sm text-red-700';
+        cell.className = 'px-5 py-8 text-center text-sm text-rose-600 dark:text-rose-400';
         cell.textContent = error.message || 'Falha de conexão ao carregar os usuários.';
         row.appendChild(cell);
         tbody.appendChild(row);
@@ -82,7 +87,7 @@ async function fetchAndRenderUsers() {
         const row = document.createElement('tr');
         const cell = document.createElement('td');
         cell.colSpan = 7;
-        cell.className = 'px-5 py-10 text-center text-sm text-gray-500';
+        cell.className = 'px-5 py-10 text-center text-sm text-slate-500 dark:text-slate-400';
         cell.textContent = buscaValue || tipoValue ? 'Nenhum usuário corresponde aos filtros.' : 'Nenhum usuário cadastrado.';
         row.appendChild(cell);
         tbody.replaceChildren(row);
@@ -92,44 +97,53 @@ async function fetchAndRenderUsers() {
     const rows = document.createDocumentFragment();
     list.forEach(u => {
         const tr = document.createElement('tr');
-        tr.className = 'transition-colors hover:bg-gray-50';
+        tr.className = 'transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50';
         const addCell = (value, className = '') => {
             const cell = document.createElement('td');
-            cell.className = `whitespace-nowrap px-4 py-4 text-gray-700 sm:px-5 ${className}`.trim();
+            cell.className = `whitespace-nowrap px-4 py-4 text-slate-700 dark:text-slate-300 sm:px-5 ${className}`.trim();
             cell.textContent = value == null || value === '' ? '—' : String(value);
             tr.appendChild(cell);
             return cell;
         };
 
-        addCell(u.user_ID, 'font-medium text-gray-500');
-        addCell(u.Nome, 'font-medium text-gray-900');
-        addCell(u.Email);
-        addCell(u.cpf);
-        addCell(getUserIdentifier(u));
+        addCell(u.user_ID, 'font-mono text-xs text-slate-400 dark:text-slate-500');
+        addCell(u.Nome, 'font-semibold text-slate-900 dark:text-slate-100');
+        addCell(u.Email, 'text-slate-600 dark:text-slate-300');
+        addCell(u.cpf, 'font-mono text-xs text-slate-500 dark:text-slate-400');
+        addCell(getUserIdentifier(u), 'text-xs text-slate-600 dark:text-slate-300');
 
         const typeCell = addCell('');
         const typeBadge = document.createElement('span');
-        typeBadge.className = 'inline-flex rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium capitalize text-blue-800';
+        const tipoLower = (u.atribuicao || '').toLowerCase();
+        let badgeColors = 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-900/40';
+        if (tipoLower === 'administrador') {
+            badgeColors = 'bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-900/40';
+        } else if (tipoLower === 'orientador') {
+            badgeColors = 'bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 border border-violet-200/60 dark:border-violet-900/40';
+        } else if (tipoLower === 'supervisor') {
+            badgeColors = 'bg-pink-50 dark:bg-pink-950/50 text-pink-700 dark:text-pink-300 border border-pink-200/60 dark:border-pink-900/40';
+        }
+        typeBadge.className = `inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${badgeColors}`;
         typeBadge.textContent = u.atribuicao || 'Sem perfil';
         typeCell.appendChild(typeBadge);
 
         const actions = addCell('', 'text-right');
-        if ((u.atribuicao || '').toLowerCase() === 'administrador') {
+        if (tipoLower === 'administrador') {
             const protectedLabel = document.createElement('span');
-            protectedLabel.className = 'text-xs text-gray-500';
+            protectedLabel.className = 'text-xs text-slate-400 dark:text-slate-500 italic';
             protectedLabel.textContent = 'Conta protegida';
             actions.appendChild(protectedLabel);
         } else {
             const editLink = document.createElement('a');
             editLink.href = `/admin/usuarios/${encodeURIComponent(u.user_ID)}/edit`;
-            editLink.className = 'mr-4 inline-flex items-center gap-1 font-medium text-[#0056c9] hover:underline';
+            editLink.className = 'mr-3 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:underline';
             editLink.textContent = 'Editar';
             actions.appendChild(editLink);
 
             const deleteButton = document.createElement('button');
             deleteButton.type = 'button';
             deleteButton.dataset.id = u.user_ID;
-            deleteButton.className = 'inline-flex items-center gap-1 font-medium text-red-700 hover:text-red-900 hover:underline';
+            deleteButton.className = 'inline-flex items-center gap-1 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:underline cursor-pointer';
             deleteButton.textContent = 'Excluir';
             deleteButton.addEventListener('click', async () => {
                 if (!window.confirm(`Excluir o usuário ${u.Nome || ''}?`)) return;
@@ -364,7 +378,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             resetButton.disabled = true;
             resetButton.textContent = 'Apagando dados...';
-            resetResult.className = 'mt-3 text-sm text-gray-700';
+            resetResult.className = 'mt-3 text-sm text-slate-700 dark:text-slate-300';
             resetResult.textContent = '';
 
             try {
@@ -381,12 +395,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 const result = await response.json().catch(() => null);
                 if (!response.ok) throw new Error(result?.message || 'Não foi possível apagar os dados.');
 
-                resetResult.className = 'mt-3 text-sm font-medium text-green-800';
+                resetResult.className = 'mt-3 text-sm font-medium text-emerald-600 dark:text-emerald-400';
                 resetResult.textContent = result.message;
                 resetConfirmation.value = '';
                 await fetchAndRenderUsers();
             } catch (error) {
-                resetResult.className = 'mt-3 text-sm font-medium text-red-800';
+                resetResult.className = 'mt-3 text-sm font-medium text-rose-600 dark:text-rose-400';
                 resetResult.textContent = error.message || 'Falha de conexão ao apagar os dados.';
             } finally {
                 resetButton.textContent = 'Apagar dados do portal';

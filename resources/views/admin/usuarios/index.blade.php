@@ -85,32 +85,33 @@
     </section>
 
     {{-- Zona de Manutenção / Operação Crítica --}}
-    <section class="rounded-2xl border border-rose-200 dark:border-rose-950/70 bg-rose-50/60 dark:bg-rose-950/20 p-6 shadow-sm" aria-labelledby="limpeza-titulo">
+    <section class="rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 p-6 shadow-sm" aria-labelledby="limpeza-titulo">
         <div class="flex items-start gap-4">
-            <div class="p-2.5 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 shrink-0">
+            <div class="p-2.5 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-300 shrink-0">
                 <span class="material-symbols-outlined text-[24px]">warning</span>
             </div>
             <div class="flex-1">
-                <h2 id="limpeza-titulo" class="text-base font-bold text-rose-900 dark:text-rose-300">
+                <h2 id="limpeza-titulo" class="text-base font-bold text-rose-900 dark:text-rose-200">
                     Zona de Segurança: Limpeza de Dados de Teste
                 </h2>
-                <p class="mt-1 text-sm text-rose-800/90 dark:text-rose-400/90 leading-relaxed max-w-3xl">
+                <p class="mt-1 text-sm text-rose-800 dark:text-rose-300/90 leading-relaxed max-w-3xl">
                     Apaga dados secundários (estágios de teste, jornadas, presenças e empresas), mantendo a conta de administrador atual. Utilize apenas para reiniciar o ambiente. Esta ação é irreversível.
                 </p>
 
                 <form id="limpar-dados-form" class="mt-4 flex flex-col sm:flex-row sm:items-end gap-3 max-w-xl">
-                    <label class="block flex-1 text-xs font-bold uppercase tracking-wider text-rose-900 dark:text-rose-300">
+                    <label class="block flex-1 text-xs font-bold uppercase tracking-wider text-rose-900 dark:text-rose-200">
                         Confirmação de segurança: digite <span class="text-rose-600 dark:text-rose-400 underline">APAGAR TODOS OS DADOS</span>
                         <input id="limpar-dados-confirmacao" name="confirmacao" autocomplete="off"
                                placeholder="APAGAR TODOS OS DADOS"
-                               class="mt-1.5 block w-full rounded-xl border-rose-300 dark:border-rose-900 dark:bg-slate-900 dark:text-rose-200 text-sm focus:border-rose-500 focus:ring-rose-500" required />
+                               class="mt-1.5 block w-full rounded-xl border border-rose-300 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-100 placeholder-rose-300 dark:placeholder-rose-800/80 text-sm focus:border-rose-500 focus:ring-rose-500" required />
                     </label>
                     <button id="limpar-dados-botao" type="submit" disabled
-                            class="inline-flex justify-center items-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+                            class="inline-flex justify-center items-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-sm">
                         <span class="material-symbols-outlined text-[18px]">delete_forever</span>
                         Executar Limpeza
                     </button>
                 </form>
+                <div id="limpar-dados-resultado"></div>
             </div>
         </div>
     </section>

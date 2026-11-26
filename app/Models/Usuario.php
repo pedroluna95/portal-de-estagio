@@ -17,7 +17,7 @@ class Usuario extends Model
     protected $casts = [
         'ativo' => 'boolean',
     ];
-    protected $appends = ['tipo', 'atribuicao', 'matricula', 'siape', 'curso', 'status_texto', 'ativo_badge_class'];
+    protected $appends = ['tipo', 'atribuicao', 'matricula', 'siape', 'curso', 'cargo', 'empresa', 'status_texto', 'ativo_badge_class'];
 
     public function aluno(): HasOne
     {
@@ -72,6 +72,20 @@ class Usuario extends Model
         return DB::table('orientadores')
             ->where('user_ID', $this->user_ID)
             ->value('siape');
+    }
+
+    public function getCargoAttribute(): ?string
+    {
+        return DB::table('supervisores')
+            ->where('user_ID', $this->user_ID)
+            ->value('cargo');
+    }
+
+    public function getEmpresaAttribute(): ?string
+    {
+        return DB::table('supervisores')
+            ->where('user_ID', $this->user_ID)
+            ->value('empresa');
     }
 
     public function getStatusTextoAttribute(): string

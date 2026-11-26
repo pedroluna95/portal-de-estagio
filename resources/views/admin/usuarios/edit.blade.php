@@ -30,7 +30,7 @@
                         Nome Completo *
                     </label>
                     <input name="nome" id="nome" autocomplete="name"
-                           class="block w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500" required />
+                           class="block w-full rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500 placeholder-slate-400 dark:placeholder-slate-500 outline-none" required />
                 </div>
 
                 <div class="sm:col-span-2">
@@ -38,7 +38,7 @@
                         E-mail *
                     </label>
                     <input name="email" id="email" type="email" autocomplete="email"
-                           class="block w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500" required />
+                           class="block w-full rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500 placeholder-slate-400 dark:placeholder-slate-500 outline-none" required />
                 </div>
 
                 <div>
@@ -46,7 +46,7 @@
                         Nova Senha (opcional)
                     </label>
                     <input name="senha" id="senha" type="password" autocomplete="new-password" placeholder="Deixe em branco para manter"
-                           class="block w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500 placeholder-slate-400" />
+                           class="block w-full rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500 placeholder-slate-400 dark:placeholder-slate-500 outline-none" />
                 </div>
 
                 <div>
@@ -54,14 +54,14 @@
                         CPF *
                     </label>
                     <input name="cpf" id="cpf" inputmode="numeric" pattern="[0-9]*" maxlength="11"
-                           class="block w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500" required />
+                           class="block w-full rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500 placeholder-slate-400 dark:placeholder-slate-500 outline-none" required />
                 </div>
 
                 <div class="sm:col-span-2">
                     <label for="tipo" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                         Perfil de Acesso *
                     </label>
-                    <select name="tipo" id="tipo" class="block w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500">
+                    <select name="tipo" id="tipo" class="block w-full rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500 outline-none">
                         <option value="aluno">Aluno</option>
                         <option value="supervisor">Supervisor de Empresa</option>
                         <option value="orientador">Professor Orientador</option>
@@ -73,14 +73,14 @@
                         Matrícula do Aluno
                     </label>
                     <input name="matricula" id="matricula" maxlength="30"
-                           class="block w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500" />
+                           class="block w-full rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500 placeholder-slate-400 dark:placeholder-slate-500 outline-none" />
                 </div>
 
                 <div id="curso-group" class="hidden">
                     <label for="curso" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                         Curso
                     </label>
-                    <select name="curso" id="curso" class="block w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500">
+                    <select name="curso" id="curso" class="block w-full rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500 outline-none">
                         <option value="">Selecione o curso</option>
                         <option value="Informatica">Informática</option>
                         <option value="Automacao Industrial">Automação Industrial</option>
@@ -94,7 +94,7 @@
                         SIAPE do Orientador
                     </label>
                     <input name="siape" id="siape" placeholder="8 dígitos" inputmode="numeric" pattern="[0-9]*" maxlength="8"
-                           class="block w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500" />
+                           class="block w-full rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 py-2.5 px-3.5 text-sm focus:border-blue-500 focus:ring-blue-500 placeholder-slate-400 dark:placeholder-slate-500 outline-none" />
                 </div>
             </div>
 

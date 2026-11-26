@@ -449,11 +449,18 @@
                                 <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                                     Todos os documentos devem ser digitalizados em formato legível e enviados diretamente ao endereço oficial da Divisão de Estágios:
                                 </p>
-                                <div class="pt-1">
-                                    <a href="mailto:convenio.diemp@grupo.cefet-rj.br" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">
-                                        <span class="material-symbols-outlined text-[18px]">mail</span>
-                                        Enviar E-mail para: convenio.diemp@grupo.cefet-rj.br
-                                    </a>
+                                <div class="pt-1 flex flex-wrap items-center gap-2">
+                                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-xs sm:text-sm">
+                                        <span class="material-symbols-outlined text-[18px] text-emerald-600 dark:text-emerald-400">mail</span>
+                                        <span id="email-diemp-texto" class="font-mono font-semibold text-slate-800 dark:text-slate-200 select-all">convenio.diemp@grupo.cefet-rj.br</span>
+                                    </div>
+                                    <button type="button"
+                                            onclick="copiarEmailDiemp(this)"
+                                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+                                            title="Copiar endereço de e-mail">
+                                        <span class="material-symbols-outlined text-[16px]">content_copy</span>
+                                        <span class="btn-copiar-texto">Copiar E-mail</span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -1086,6 +1093,49 @@
         });
 
         corpoTabela.innerHTML = html;
+    }
+
+    function copiarEmailDiemp(botao) {
+        const email = 'convenio.diemp@grupo.cefet-rj.br';
+        const textoOriginal = botao.querySelector('.btn-copiar-texto');
+        const icone = botao.querySelector('.material-symbols-outlined');
+
+        const callbackSucesso = () => {
+            if (textoOriginal) textoOriginal.textContent = 'Copiado!';
+            if (icone) icone.textContent = 'check';
+            botao.classList.add('bg-emerald-100', 'dark:bg-emerald-950/60', 'text-emerald-700', 'dark:text-emerald-300', 'border-emerald-300');
+
+            setTimeout(() => {
+                if (textoOriginal) textoOriginal.textContent = 'Copiar E-mail';
+                if (icone) icone.textContent = 'content_copy';
+                botao.classList.remove('bg-emerald-100', 'dark:bg-emerald-950/60', 'text-emerald-700', 'dark:text-emerald-300', 'border-emerald-300');
+            }, 2000);
+        };
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(email).then(callbackSucesso).catch(() => {
+                fallbackCopiarTexto(email, callbackSucesso);
+            });
+        } else {
+            fallbackCopiarTexto(email, callbackSucesso);
+        }
+    }
+
+    function fallbackCopiarTexto(texto, callback) {
+        const textarea = document.createElement('textarea');
+        textarea.value = texto;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        try {
+            document.execCommand('copy');
+            if (callback) callback();
+        } catch (e) {
+            console.error('Não foi possível copiar o texto automaticamente', e);
+        }
+        document.body.removeChild(textarea);
     }
 
 </script>

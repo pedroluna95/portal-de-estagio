@@ -366,6 +366,23 @@ class SimuladorController extends Controller
             ->with('success', 'Ambiente de simulação resetado para o padrão fictício!');
     }
 
+    private function parseDataSimulada(?string $valor): ?Carbon
+    {
+        if (empty($valor)) {
+            return null;
+        }
+
+        try {
+            return Carbon::createFromFormat('d/m/Y H:i', $valor);
+        } catch (\Throwable) {
+            try {
+                return Carbon::parse($valor);
+            } catch (\Throwable) {
+                return null;
+            }
+        }
+    }
+
     /**
      * Exportação da Ficha Individual de Frequência (.xlsx) com dados 100% fictícios.
      */
@@ -381,11 +398,11 @@ class SimuladorController extends Controller
             'data_fim' => $simulacao['estagio']['data_fim'],
             'status' => 'ativo',
             'avaliacao_supervisor' => $simulacao['estagio']['avaliacao_supervisor'],
-            'avaliacao_supervisor_em' => $simulacao['estagio']['avaliacao_supervisor_em'] ? Carbon::parse($simulacao['estagio']['avaliacao_supervisor_em']) : null,
+            'avaliacao_supervisor_em' => $this->parseDataSimulada($simulacao['estagio']['avaliacao_supervisor_em'] ?? null),
             'avaliacao_orientador_nota' => $simulacao['estagio']['avaliacao_orientador_nota'],
             'avaliacao_orientador_parecer' => $simulacao['estagio']['avaliacao_orientador_parecer'],
-            'avaliacao_orientador_em' => $simulacao['estagio']['avaliacao_orientador_em'] ? Carbon::parse($simulacao['estagio']['avaliacao_orientador_em']) : null,
-            'relatorio_estagio_em' => $simulacao['estagio']['relatorio_em'] ? Carbon::parse($simulacao['estagio']['relatorio_em']) : null,
+            'avaliacao_orientador_em' => $this->parseDataSimulada($simulacao['estagio']['avaliacao_orientador_em'] ?? null),
+            'relatorio_estagio_em' => $this->parseDataSimulada($simulacao['estagio']['relatorio_em'] ?? null),
         ]);
 
         $alunoFake = new Aluno([

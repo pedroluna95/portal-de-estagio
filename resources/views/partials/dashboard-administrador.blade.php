@@ -346,8 +346,16 @@
                                 </td>
                                 <td class="px-5 py-3.5 text-slate-600 dark:text-slate-300 hidden sm:table-cell">{{ $u->Email }}</td>
                                 <td class="px-5 py-3.5">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize
-                                        {{ $u->tipo === 'administrador' ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300' : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300' }}">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize border
+                                        @if($u->tipo === 'administrador')
+                                            bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border-purple-200/60 dark:border-purple-900/40
+                                        @elseif($u->tipo === 'orientador')
+                                            bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 border-violet-200/60 dark:border-violet-900/40
+                                        @elseif($u->tipo === 'supervisor')
+                                            bg-pink-50 dark:bg-pink-950/50 text-pink-700 dark:text-pink-300 border-pink-200/60 dark:border-pink-900/40
+                                        @else
+                                            bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200/60 dark:border-blue-900/40
+                                        @endif">
                                         {{ $u->tipo }}
                                     </span>
                                 </td>
